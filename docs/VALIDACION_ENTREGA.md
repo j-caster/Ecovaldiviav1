@@ -88,6 +88,12 @@ No se abrieron `.env`, archivos de secretos, cuentas de servicio ni el servidor 
 
 Se documentan estos hallazgos sin alterar comportamiento ni introducir medidas nuevas en este hito.
 
+### Cuentas de demostración en producción
+
+El arranque definido en [render.yaml](../render.yaml) ejecuta `gunicorn run:app`. Al importar [run.py](../run.py), se invoca `cargar_datos()` de [seed.py](../seed.py). Si faltan las cuentas de demostración, el seed crea usuarios activos de administrador y operador con contraseñas publicadas. El hash y HTTPS protegen el almacenamiento y el transporte, pero las credenciales conocidas permiten iniciar sesión con los permisos de esas cuentas. Cambiar una contraseña existente evita que el seed la sobrescriba. Eliminar la cuenta permite que se vuelva a crear en el siguiente arranque.
+
+La corrección propuesta es un cambio independiente. Separar la creación de cuentas de demostración del seed de datos y habilitarla únicamente mediante una opción explícita en desarrollo o pruebas, deshabilitada por defecto. Aprovisionar el primer administrador de producción con un comando de una sola ejecución que reciba la contraseña desde un gestor de secretos o entrada segura. Para instalaciones existentes, identificar las cuentas de demostración, verificar que hay acceso administrativo válido y desactivarlas o rotar sus contraseñas mediante un procedimiento autorizado. Validar en una base nueva y otra existente que reiniciar el servicio no crea ni reactiva cuentas demo y que los usuarios reales conservan su acceso y roles.
+
 ## Entorno comprobado y reproducibilidad
 
 Versiones observadas localmente, como referencia de validación, no como un archivo de bloqueo:

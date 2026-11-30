@@ -210,11 +210,10 @@ python -m unittest discover -s tests -v
 python -m compileall -q app tests config.py run.py seed.py udp_worker.py migrate_hito8.py migrate_hito10.py descargar_librerias.py
 python -m pip check
 node --check app/static/js/main.js
-node --check app/static/js/mapa_publico.js
+node --check app/static/js/mapa_publico_integrado.js
 node --check app/static/js/panel.js
 node --check app/static/js/aviso_ciudadano.js
-node tests/test_mapa_refresh.js
-node tests/test_panel_refresh.js
+node --test tests/test_mapa_refresh.js tests/test_mapa_integrado.js tests/test_panel_refresh.js
 git diff --check
 git status --short
 ```
