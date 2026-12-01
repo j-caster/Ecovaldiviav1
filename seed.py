@@ -1,10 +1,18 @@
 """Carga idempotente de datos iniciales: materiales, puntos, horarios y contenedores."""
 
+import argparse
 from datetime import datetime, time
+from getpass import GetPassWarning, getpass
+import warnings
+
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 from app import create_app
 from app.extensions import db
 from app.models import Contenedor, DispositivoIoT, Horario, Material, PuntoMaterial, PuntoReciclaje, Usuario
+from app.services.usuario_service import validar_usuario
+from config import Config
 
 
 MATERIALES = {
@@ -111,7 +119,7 @@ PUNTOS = [
 
 
 def cargar_datos():
-    """Agregar solo registros faltantes, conservando los datos existentes."""
+    """Agregar registros operacionales faltantes sin intervenir en cuentas."""
     materiales = {}
     for nombre, instrucciones in MATERIALES.items():
         material = db.session.scalar(db.select(Material).where(Material.nombre == nombre))
@@ -175,16 +183,6 @@ def cargar_datos():
     if demo is None and activo is None:
         db.session.add(DispositivoIoT(
             identificador="DEMO-IOT-01", contenedor_id=contenedor_demo.id, activo=True))
-    # Credenciales públicas exclusivamente para desarrollo/demostración.
-    for username, nombre, rol, password in (
-        ("admin", "Administrador de demostración", "administrador", "Admin123!"),
-        ("operador", "Operador de demostración", "operador", "Operador123!"),
-    ):
-        usuario = db.session.scalar(db.select(Usuario).where(Usuario.username == username))
-        if usuario is None:
-            usuario = Usuario(nombre=nombre, username=username, rol=rol, activo=True)
-            usuario.establecer_password(password)
-            db.session.add(usuario)
     db.session.commit()
 
 
@@ -214,7 +212,60 @@ def cargar_dispositivos():
     db.session.commit()
 
 
-if __name__ == "__main__":
+def _validar_entorno_demo():
+    if Config.EN_RENDER or Config.ECOV_ENTORNO != "desarrollo":
+        raise ValueError("Los usuarios demo solo se pueden crear en desarrollo local, fuera de Render.")
+    try:
+        url = make_url(Config.SQLALCHEMY_DATABASE_URI)
+    except ArgumentError:
+        raise ValueError("Configura una base SQLite local para crear usuarios demo.") from None
+    ruta = url.database or ""
+    if (url.get_backend_name() != "sqlite" or url.host or url.query.get("uri")
+            or ruta.lower().startswith(("file:", "//", "\\\\"))):
+        raise ValueError("Los usuarios demo requieren una base SQLite local.")
+
+
+def _crear_usuarios_demo():
+    _validar_entorno_demo()
+    nuevos = 0
+    with create_app().app_context():
+        db.create_all()
+        for username, nombre, rol in (
+            ("admin", "Administrador de demostración", "administrador"),
+            ("operador", "Operador de demostración", "operador"),
+        ):
+            if db.session.scalar(db.select(Usuario.id).where(Usuario.username == username)) is not None:
+                continue
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", GetPassWarning)
+                password = getpass(f"Contraseña local para {username}: ")
+                confirmacion = getpass(f"Confirma la contraseña para {username}: ")
+            valores, password = validar_usuario({
+                "username": username, "nombre": nombre, "rol": rol, "activo": "1",
+                "password": password, "password_confirmacion": confirmacion,
+            }, None, None)
+            usuario = Usuario(**valores)
+            usuario.establecer_password(password)
+            db.session.add(usuario)
+            nuevos += 1
+        db.session.commit()
+    return nuevos
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Cargar los datos operacionales de EcoValdivia.")
+    parser.add_argument("--usuarios-demo", action="store_true",
+                        help="Crear solo cuentas demo de desarrollo local, con contraseñas interactivas.")
+    if parser.parse_args(argv).usuarios_demo:
+        try:
+            nuevos = _crear_usuarios_demo()
+        except ValueError as error:
+            parser.error(str(error))
+        except (GetPassWarning, EOFError, KeyboardInterrupt):
+            parser.error("Se requiere una terminal con entrada de contraseñas sin eco.")
+        print(f"Usuarios demo creados: {nuevos}.")
+        return
+
     app = create_app()
     with app.app_context():
         db.create_all()
@@ -225,3 +276,7 @@ if __name__ == "__main__":
             db.session.rollback()
             raise
     print("Datos cargados sin duplicados.")
+
+
+if __name__ == "__main__":
+    main()

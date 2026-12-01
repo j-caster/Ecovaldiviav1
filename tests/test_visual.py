@@ -9,6 +9,7 @@ from app.extensions import db
 from app.models import Usuario
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -23,6 +24,7 @@ class VisualTests(unittest.TestCase):
         self.contexto.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.client = self.app.test_client()
 
     def tearDown(self):

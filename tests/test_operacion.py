@@ -13,6 +13,7 @@ from app.services.medicion_service import procesar_medicion
 from app.services.operacion_service import ESTADO_TRAS_VACIADO, registrar_vaciado
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -27,6 +28,7 @@ class OperacionTests(unittest.TestCase):
         self.ctx.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.dispositivo = db.session.scalar(db.select(DispositivoIoT))
         self.contenedor = self.dispositivo.contenedor
         self.usuario = db.session.scalar(db.select(Usuario).where(Usuario.rol == "operador"))
@@ -166,14 +168,14 @@ class OperacionTests(unittest.TestCase):
             self.assertEqual(self.client.get(path).status_code, 302)
         self.assertEqual(self.client.post(ruta).status_code, 302)
         self.assertEqual(self.cantidad(EventoOperacional), 0)
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         self.assertEqual(self.client.post(ruta).status_code, 400)
         self.assertEqual(self.cantidad(EventoOperacional), 0)
 
     def test_operador_y_administrador_acceden_y_registran(self):
         self.llenar()
         ruta = f"/operacion/contenedores/{self.contenedor.id}/vaciado"
-        for nombre, password in (("operador", "Operador123!"), ("admin", "Admin123!")):
+        for nombre, password in (("operador", CLAVE_OPERADOR_PRUEBA), ("admin", CLAVE_ADMIN_PRUEBA)):
             self.login(nombre, password)
             for path in ("/operacion/alertas", "/operacion/historial", "/panel"):
                 self.assertEqual(self.client.get(path).status_code, 200)

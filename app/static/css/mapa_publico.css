@@ -54,8 +54,172 @@
     font-size: .85rem;
 }
 
+/* Controles y leyenda del mapa híbrido */
+.mapa-controles {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+    margin: .25rem 0 .75rem;
+}
+
+.mapa-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.mapa-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    min-height: 38px;
+    border: 1px solid var(--eco-border);
+    border-radius: 999px;
+    background: var(--eco-surface);
+    color: var(--eco-text);
+    padding: .42rem .68rem;
+    font-size: .78rem;
+}
+
+.mapa-filtro[aria-pressed="true"] {
+    border-color: var(--eco-moss);
+    background: var(--eco-lime-soft);
+    box-shadow: 0 0 0 2px rgba(var(--eco-primary-rgb), .12);
+}
+
+.mapa-filtro-icono,
+.punto-importado-icono span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.mapa-filtro-icono.vidrio { background: #2b9a79; }
+.mapa-filtro-icono.pilas { background: #7656a6; }
+.mapa-filtro-icono.aluminio { background: #3778a8; }
+.mapa-filtro-icono.pet { background: #d97832; }
+.mapa-filtro-icono.aceite { background: #9a7431; }
+.mapa-filtro-icono.neumaticos { background: #4d5350; }
+
+.mapa-ubicacion {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.mapa-estado-filtros { min-height: 1.3rem; margin: .25rem 0 .5rem; }
+
+.mapa-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-top: .75rem;
+    color: var(--eco-gray);
+    font-size: .78rem;
+}
+
+.mapa-leyenda strong { color: var(--eco-text); }
+.mapa-leyenda span { display: inline-flex; align-items: center; gap: .35rem; }
+.mapa-leyenda i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(16,34,26,.18);
+}
+.mapa-leyenda i.leyenda-inteligente {
+    background: var(--eco-moss);
+    border-radius: 3px;
+}
+
+.punto-importado-icono {
+    border: none;
+    background: transparent;
+}
+.punto-importado-icono span {
+    width: 34px;
+    height: 34px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(12,42,32,.28);
+}
+
+.mapa-popup .mapa-tipo {
+    display: inline-block;
+    margin-bottom: .35rem;
+    border-radius: 999px;
+    padding: .18rem .48rem;
+    font-size: .68rem;
+    font-weight: 800;
+}
+.mapa-popup .mapa-tipo.convencional {
+    background: var(--eco-lime-soft);
+    color: var(--eco-forest);
+}
+.mapa-popup .mapa-tipo.inteligente {
+    background: rgba(var(--eco-primary-rgb), .12);
+    color: var(--eco-moss);
+}
+.mapa-popup .mapa-vigencia {
+    border-top: 1px solid var(--eco-border);
+    padding-top: .45rem;
+    color: var(--eco-warning-text);
+    font-weight: 700;
+}
+
+.mapa-puntos-coincidentes details {
+    border-top: 1px solid var(--eco-border);
+    padding: .35rem 0;
+}
+
+.mapa-puntos-coincidentes summary {
+    color: var(--eco-forest);
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.mapa-puntos-coincidentes details .mapa-popup {
+    padding: .35rem .5rem 0;
+}
+
 @media (max-width: 767.98px) {
     .mapa-publico {
         height: 340px;
     }
+    .mapa-controles {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+    .mapa-ubicacion { width: 100%; }
+    .mapa-filtro { flex: 1 1 calc(50% - .45rem); justify-content: flex-start; }
+}
+
+/* Estilos responsivos para los clusters convencionales */
+.punto-cluster-icono {
+    border: none;
+    background: transparent;
+}
+.punto-cluster-icono span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #287c66;
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 800;
+    box-shadow: 0 5px 16px rgba(12,42,32,.32);
+}
+@media (max-width: 576px) {
+    .punto-cluster-icono span { width: 38px; height: 38px; font-size: .76rem; }
 }

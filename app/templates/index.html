@@ -78,11 +78,34 @@
 <div class="card-body">
     <div class="d-flex align-items-center gap-3 mb-3"><span class="icon-tile">{{ icon('mapa') }}</span><div>
     <h2 id="mapa-titulo" class="h4">Mapa de puntos de reciclaje</h2>
-    <p id="mapa-descripcion" class="small text-secondary mb-0">Encuentra tu punto más cercano. Selecciona un marcador para consultar materiales y llenado.</p>
+    <p id="mapa-descripcion" class="small text-secondary mb-0">Encuentra tu punto más cercano. Selecciona un marcador para consultar ubicación, materiales y descripción.</p>
     </div></div>
     <p id="mapa-aviso" class="small text-secondary" role="status"></p>
-    <div id="mapa-publico" data-endpoint="{{ url_for('public.datos') }}" class="mapa-publico border rounded-3" role="region" aria-label="Mapa interactivo de puntos de reciclaje" aria-describedby="mapa-descripcion"></div>
-    <noscript><p>Activa JavaScript para consultar el mapa. Puedes consultar los puntos en las tarjetas siguientes.</p></noscript>
+    <div class="mapa-controles" aria-label="Filtros y ubicación del mapa">
+        <div class="mapa-filtros" aria-label="Filtrar puntos convencionales por material">
+            <button type="button" class="mapa-filtro" data-filtro-mapa="vidrio" aria-pressed="false"><span class="mapa-filtro-icono vidrio">V</span>Vidrio</button>
+            <button type="button" class="mapa-filtro" data-filtro-mapa="pilas" aria-pressed="false"><span class="mapa-filtro-icono pilas">P</span>Pilas</button>
+            <button type="button" class="mapa-filtro" data-filtro-mapa="aluminio" aria-pressed="false"><span class="mapa-filtro-icono aluminio">A</span>Aluminio</button>
+            <button type="button" class="mapa-filtro" data-filtro-mapa="pet" aria-pressed="false"><span class="mapa-filtro-icono pet">1</span>PET 1</button>
+            <button type="button" class="mapa-filtro" data-filtro-mapa="aceite" aria-pressed="false"><span class="mapa-filtro-icono aceite">O</span>Aceite de cocina</button>
+            <button type="button" class="mapa-filtro" data-filtro-mapa="neumaticos" aria-pressed="false"><span class="mapa-filtro-icono neumaticos">N</span>Neumáticos</button>
+        </div>
+        <button type="button" id="ubicar-mas-cercano" class="btn btn-success btn-sm mapa-ubicacion">{{ icon('ubicacion') }} Punto más cercano</button>
+    </div>
+    <p id="estado-filtros-mapa" class="small text-secondary mapa-estado-filtros" role="status">Cargando puntos convencionales…</p>
+    <button type="button" id="reintentar-puntos-mapa" class="btn btn-outline-secondary btn-sm mb-2" hidden>Reintentar carga de puntos</button>
+    <div id="mapa-publico" data-endpoint="{{ url_for('public.datos') }}" data-imported-url="{{ url_for('static', filename='puntos_reciclaje.json') }}" class="mapa-publico border rounded-3" role="region" aria-label="Mapa interactivo de puntos de reciclaje" aria-describedby="mapa-descripcion"></div>
+    <noscript><p>Activa JavaScript para consultar el mapa. Las tarjetas de EcoValdivia siguen disponibles.</p></noscript>
+    <div class="mapa-leyenda" aria-label="Leyenda del mapa">
+        <strong>Leyenda</strong>
+        <span><i style="background:#2b9a79"></i> Vidrio</span>
+        <span><i style="background:#7656a6"></i> Pilas</span>
+        <span><i style="background:#3778a8"></i> Aluminio</span>
+        <span><i style="background:#d97832"></i> PET 1</span>
+        <span><i style="background:#9a7431"></i> Aceite de cocina</span>
+        <span><i style="background:#4d5350"></i> Neumáticos</span>
+        <span><i class="leyenda-inteligente"></i> Contenedor inteligente</span>
+    </div>
 </div></section>
 </div>
 <script id="datos-mapa-publico" type="application/json">{{ puntos_mapa|tojson }}</script>
@@ -315,6 +338,6 @@
 
 {% block scripts_extra %}
 <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/mapa_publico.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/mapa_publico_integrado.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/aviso_ciudadano.js') }}" defer></script>
 {% endblock %}

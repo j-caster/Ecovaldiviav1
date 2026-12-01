@@ -1,0 +1,253 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const script = fs.readFileSync(path.join(__dirname, "../app/static/js/mapa_publico_integrado.js"), "utf8");
+const registros = JSON.parse(fs.readFileSync(path.join(__dirname, "../app/static/puntos_reciclaje.json"), "utf8"));
+const categorias = {
+    vidrio: /campanas de vidrio/i,
+    pilas: /^pilas/i,
+    aluminio: /latas de aluminio/i,
+    pet: /pet 1/i,
+    aceite: /^aceite/i,
+    neumaticos: /^neumáticos/i
+};
+
+class Nodo {
+    children = [];
+    eventos = {};
+    atributos = {};
+    textContent = "";
+    disabled = false;
+    hidden = false;
+
+    constructor(tag) { this.tag = tag; }
+    append(...hijos) { this.children.push(...hijos); }
+    addEventListener(evento, callback) { this.eventos[evento] = callback; }
+    setAttribute(nombre, valor) { this.atributos[nombre] = valor; }
+    click() { if (!this.disabled) return this.eventos.click?.(); }
+}
+
+const siguienteTurno = () => new Promise(resolve => setImmediate(resolve));
+
+function montar({fallos = 0, puntos = registros} = {}) {
+    const capas = new Set(), eventosMapa = {}, timers = [], solicitudes = [];
+    const mapa = {
+        centro: null, zoom: null, popup: null, remociones: 0,
+        on(nombres, fn) { for (const nombre of nombres.split(" ")) eventosMapa[nombre] = fn; },
+        setView(centro, zoom) {
+            const zoomCambio = this.zoom !== zoom;
+            this.centro = centro;
+            this.zoom = zoom;
+            if (zoomCambio) eventosMapa.zoomend?.();
+            eventosMapa.moveend?.();
+        },
+        getZoom() { return this.zoom; },
+        project([y, x], zoom) { return {x: x * 2 ** zoom, y: y * 2 ** zoom}; },
+        removeLayer(capa) {
+            this.remociones++;
+            capas.delete(capa);
+            if (this.popup === capa) this.popup = null;
+        }
+    };
+    const L = {
+        map: () => mapa,
+        tileLayer: () => ({addTo() { return this; }, on() {}}),
+        divIcon: opciones => opciones,
+        marker: (posicion, opciones) => ({
+            posicion, opciones, eventos: {},
+            bindPopup(contenido) {
+                this.popup = {contenido, update() {}, options: {autoPan: true}};
+                return this;
+            },
+            addTo() { capas.add(this); return this; },
+            on(nombre, fn) { this.eventos[nombre] = fn; return this; },
+            openPopup() { mapa.popup = this; },
+            getPopup() { return this.popup; },
+            isPopupOpen() { return mapa.popup === this; }
+        })
+    };
+    const filtros = Object.fromEntries(Object.keys(categorias).map(clave => {
+        const boton = new Nodo("button");
+        boton.dataset = {filtroMapa: clave};
+        return [clave, boton];
+    }));
+    const nodos = {
+        "mapa-publico": {dataset: {endpoint: "/public/datos", importedUrl: "/static/puntos_reciclaje.json"}},
+        "datos-mapa-publico": {textContent: "[]"},
+        "mapa-aviso": new Nodo("p"), "estado-filtros-mapa": new Nodo("p"),
+        "ubicar-mas-cercano": new Nodo("button"), "reintentar-puntos-mapa": new Nodo("button")
+    };
+    const estado = {fallos, posicion: null, errorGeolocalizacion: null};
+    const contexto = {L, URL, URLSearchParams, AbortController,
+        navigator: {geolocation: {getCurrentPosition(bien, error) {
+            if (estado.errorGeolocalizacion) error(estado.errorGeolocalizacion);
+            else bien({coords: estado.posicion});
+        }}},
+        window: {L, location: {href: "http://localhost/", search: ""}, addEventListener() {}},
+        document: {
+            getElementById: id => nodos[id], createElement: tag => new Nodo(tag),
+            querySelectorAll: selector => selector === "[data-filtro-mapa]" ? Object.values(filtros) : []
+        },
+        setTimeout(fn, ms) { const timer = {fn, ms}; timers.push(timer); return timer; },
+        clearTimeout(timer) { const i = timers.indexOf(timer); if (i !== -1) timers.splice(i, 1); },
+        fetch: async url => {
+            solicitudes.push(String(url));
+            if (String(url) !== "/static/puntos_reciclaje.json") return {ok: true, json: async () => ({puntos: []})};
+            if (estado.fallos > 0) {
+                estado.fallos--;
+                throw new Error("Sin JSON");
+            }
+            return {ok: true, json: async () => puntos};
+        }
+    };
+    vm.runInNewContext(script, contexto);
+    async function reintentar() {
+        const i = timers.findIndex(t => t.ms === 3000);
+        assert.notEqual(i, -1);
+        await timers.splice(i, 1)[0].fn();
+    }
+    return {mapa, capas, filtros, nodos, estado, solicitudes, timers, reintentar};
+}
+
+function representados(capas) {
+    return [...capas].reduce((total, capa) => total + (capa.opciones.icon.className === "punto-cluster-icono"
+        ? parseInt(capa.opciones.title, 10) : 1), 0);
+}
+
+function nombresIndividuales(capas) {
+    return [...capas].flatMap(capa => capa.opciones.icon.className === "punto-importado-icono"
+        ? [capa.opciones.title]
+        : capa.popup.contenido.children.filter(nodo => nodo.tag === "details").map(nodo => nodo.children[0].textContent)
+    ).sort();
+}
+
+function nombresPorMaterial(clave) {
+    return registros.filter(punto => categorias[clave].test(punto.categoria)).map(punto => punto.nombre).sort();
+}
+
+test("representa los 181 registros y los seis filtros consecutivos sin capas residuales", async () => {
+    const {mapa, capas, filtros, nodos} = montar();
+    await siguienteTurno();
+    assert.equal(registros.length, 181);
+    assert.equal(representados(capas), 181);
+    assert.ok(capas.size < 181);
+    const esperados = {vidrio: 51, pilas: 65, aluminio: 61, pet: 61, aceite: 3, neumaticos: 1};
+    for (const [clave, cantidad] of Object.entries(esperados)) {
+        filtros[clave].click();
+        assert.equal(representados(capas), cantidad, clave);
+        assert.match(nodos["estado-filtros-mapa"].textContent, new RegExp("^" + cantidad + "\\b"));
+        assert.equal(Object.values(filtros).filter(boton => boton.atributos["aria-pressed"] === "true").length, 1);
+    }
+    filtros.neumaticos.click();
+    assert.equal(representados(capas), 181);
+    const agrupacion = [...capas].find(capa => capa.eventos.click);
+    agrupacion.eventos.click();
+    assert.equal(mapa.zoom, 15);
+    assert.equal(representados(capas), 181);
+
+    mapa.setView(mapa.centro, 16);
+    const todos = registros.map(punto => punto.nombre).sort();
+    for (const clave of Object.keys(esperados)) {
+        filtros[clave].click();
+        assert.deepEqual(nombresIndividuales(capas), nombresPorMaterial(clave), clave);
+        filtros[clave].click();
+        assert.deepEqual(nombresIndividuales(capas), todos);
+    }
+});
+
+test("conserva una ventana convencional al desplazar y al cambiar a un filtro que incluye el punto", async () => {
+    const {mapa, capas, filtros} = montar();
+    await siguienteTurno();
+    mapa.setView(mapa.centro, 16);
+    const individual = [...capas].find(capa => capa.opciones.title.startsWith("Neumáticos"));
+    individual.openPopup();
+    const remociones = mapa.remociones;
+    mapa.setView([-39.8, -73.2], 16);
+    assert.equal(mapa.popup, individual);
+    assert.equal(mapa.remociones, remociones);
+    filtros.neumaticos.click();
+    assert.equal(mapa.popup, individual);
+    assert.ok(capas.has(individual));
+    filtros.vidrio.click();
+    assert.equal(mapa.popup, null);
+    assert.equal(capas.has(individual), false);
+});
+
+test("los seis grupos con coordenadas coincidentes conservan todos sus registros en el selector", async () => {
+    const {mapa, capas} = montar();
+    await siguienteTurno();
+    mapa.setView(mapa.centro, 19);
+    const porCoordenada = new Map();
+    for (const punto of registros) {
+        const clave = [punto.latitud, punto.longitud].join(",");
+        if (!porCoordenada.has(clave)) porCoordenada.set(clave, []);
+        porCoordenada.get(clave).push(punto.nombre);
+    }
+    const agrupados = [...capas].filter(capa => capa.popup.contenido.className === "mapa-popup mapa-puntos-coincidentes");
+    assert.equal(agrupados.length, 6);
+    for (const capa of agrupados) {
+        capa.openPopup();
+        const detalles = capa.popup.contenido.children.filter(nodo => nodo.tag === "details");
+        assert.deepEqual(detalles.map(detalle => detalle.children[0].textContent), porCoordenada.get(capa.posicion.join(",")));
+        for (const detalle of detalles) {
+            assert.equal(detalle.children[0].textContent, detalle.children[1].children[1].textContent);
+        }
+    }
+    assert.equal(representados(capas), 181);
+});
+
+test("la geolocalización usa el filtro activo y abre únicamente el registro más cercano del grupo coincidente", async () => {
+    const {mapa, filtros, nodos, estado} = montar();
+    await siguienteTurno();
+    const boton = nodos["ubicar-mas-cercano"];
+    filtros.neumaticos.click();
+    estado.posicion = {latitude: -39.808188, longitude: -73.262742};
+    boton.click();
+    assert.equal(mapa.zoom, 16);
+    assert.match(mapa.popup.opciones.title, /Parque Harnecker/);
+    assert.equal(boton.disabled, false);
+
+    filtros.vidrio.click();
+    boton.click();
+    assert.deepEqual(Array.from(mapa.popup.posicion), [-39.808188, -73.262742]);
+    const detalles = mapa.popup.popup.contenido.children.filter(nodo => nodo.tag === "details");
+    assert.equal(detalles.filter(detalle => detalle.open).length, 1);
+    assert.match(detalles.find(detalle => detalle.open).children[0].textContent, /F3499/);
+    estado.errorGeolocalizacion = {code: 1};
+    boton.click();
+    assert.match(nodos["mapa-aviso"].textContent, /No autorizaste/);
+    assert.equal(boton.disabled, false);
+});
+
+test("una caída temporal del JSON recupera los puntos con un reintento automático", async () => {
+    const {capas, filtros, nodos, solicitudes, reintentar} = montar({fallos: 1});
+    await siguienteTurno();
+    assert.match(nodos["estado-filtros-mapa"].textContent, /Reintentando/);
+    assert.equal(filtros.vidrio.disabled, true);
+    await reintentar();
+    assert.equal(solicitudes.length, 2);
+    assert.equal(representados(capas), 181);
+    assert.equal(filtros.vidrio.disabled, false);
+    assert.equal(nodos["reintentar-puntos-mapa"].hidden, true);
+});
+
+test("el fallo permanente se informa tras tres intentos y permite recuperación manual", async () => {
+    const {capas, estado, nodos, timers, solicitudes, reintentar} = montar({fallos: 3});
+    const boton = nodos["reintentar-puntos-mapa"];
+    await siguienteTurno();
+    await reintentar();
+    await reintentar();
+    assert.match(nodos["estado-filtros-mapa"].textContent, /Los contenedores inteligentes siguen disponibles/);
+    assert.equal(solicitudes.length, 3);
+    assert.equal(capas.size, 0);
+    assert.equal(boton.hidden, false);
+    assert.equal(timers.some(t => t.ms === 3000), false);
+    estado.fallos = 0;
+    await boton.click();
+    assert.equal(boton.hidden, true);
+    assert.equal(solicitudes.length, 4);
+    assert.equal(representados(capas), 181);
+});

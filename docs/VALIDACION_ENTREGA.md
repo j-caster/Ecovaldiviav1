@@ -88,6 +88,75 @@ No se abrieron `.env`, archivos de secretos, cuentas de servicio ni el servidor 
 
 Se documentan estos hallazgos sin alterar comportamiento ni introducir medidas nuevas en este hito.
 
+### Cuentas de demostración en producción
+
+Las versiones anteriores podían crear cuentas activas con contraseñas públicas al iniciar. Esas credenciales deben considerarse expuestas. El arranque actual y el seed de datos agregan solo registros operacionales. El Blueprint declara `ECOV_ENTORNO=produccion`. Las cuentas demo requieren el comando explícito, una base SQLite local y un entorno de desarrollo fuera de Render. Las cuentas existentes se conservan tal como están, incluidas las creadas por versiones anteriores. [render.yaml](../render.yaml) · [run.py](../run.py) · [seed.py](../seed.py)
+
+#### Revisión autorizada antes del despliegue
+
+1. Confirmar la rama vinculada a Render y su política de despliegue automático. Coordinar una ventana de revisión y disponer de un respaldo protegido de la base antes de intervenir. Identificar las cuentas por ID, rol, estado y titularidad. Un nombre como `admin` u `operador` también puede pertenecer a una cuenta legítima.
+2. Comprobar si las cuentas candidatas siguen usando una contraseña publicada mediante `Usuario.verificar_password` en un entorno autorizado. Registrar solo ID, resultado y decisión. Conservar fuera de los registros las contraseñas y los hashes.
+3. Verificar que un administrador legítimo puede iniciar sesión y abrir Administración → Usuarios. Si falta uno, aprovisionarlo con el procedimiento de abajo. A continuación, desactivar las cuentas confirmadas como demo después de obtener autorización para los IDs concretos. Conservar las filas y el historial asociado. Verificar que los accesos de usuarios legítimos siguen funcionando.
+4. Para una cuenta legítima que reutilizó una contraseña publicada, coordinar su cambio y la revocación de sesiones antes de reanudar el acceso. El login actual carga sesiones por ID. Desactivar la cuenta impide su uso mientras esté inactiva. Cambiar la contraseña, o desactivar y volver a activar la cuenta, no revoca por sí solo las cookies previas. Cualquier cambio del mecanismo de sesiones requiere una intervención autorizada por separado. Verificar que la versión elegida para un eventual rollback tampoco cree cuentas demo. [Carga de sesiones](../app/routes/auth.py)
+
+#### Aprovisionamiento de un administrador legítimo
+
+Si hay un administrador con acceso, usar Administración → Usuarios para crear una cuenta nominal. Si falta, un operador autorizado puede usar un equipo de confianza, la versión revisada de la aplicación y una conexión externa a PostgreSQL con TLS y acceso restringido a su IP. El esquema debe existir. Obtener `DATABASE_URL` de un canal de secretos y cargarla solo en el entorno del proceso. Conservar la conexión fuera de argumentos, archivos versionados e historial de consola. [Conexión a Render Postgres](https://render.com/docs/postgresql-creating-connecting)
+
+Desde la raíz del proyecto, abrir un shell de la factoría de Flask. Este comando abre un contexto administrativo sin ejecutar el arranque de `run.py`.
+
+```powershell
+$env:FLASK_SKIP_DOTENV = "1"
+.\.venv\Scripts\python.exe -m flask --app app:create_app shell
+```
+
+En ese shell, comparar el destino con el registro de la intervención y proporcionar un identificador nuevo y una contraseña única. El bloque usa la validación de cuentas existente, rechaza un identificador ocupado y registra solo el ID de la cuenta creada.
+
+```python
+from getpass import GetPassWarning, getpass
+from warnings import catch_warnings, simplefilter
+from sqlalchemy.exc import SQLAlchemyError
+from app.extensions import db
+from app.models import Usuario
+from app.services.usuario_service import validar_usuario
+
+def aprovisionar_administrador():
+    url = db.engine.url
+    if url.get_backend_name() != "postgresql" or not url.host or not url.database:
+        raise RuntimeError("Se requiere el destino PostgreSQL autorizado.")
+    if url.query.get("sslmode") not in {"require", "verify-ca", "verify-full"}:
+        raise RuntimeError("La conexión debe exigir TLS.")
+    destino = f"{url.host}/{url.database}"
+    print(f"Destino: {destino}")
+    if input("Confirma host/base según el registro autorizado: ").strip() != destino:
+        raise RuntimeError("Destino no confirmado.")
+    nombre = input("Nombre del titular: ")
+    username = input("Usuario nuevo: ")
+    with catch_warnings():
+        simplefilter("error", GetPassWarning)
+        password = getpass("Contraseña: ")
+        confirmacion = getpass("Confirma la contraseña: ")
+    try:
+        valores, password = validar_usuario({
+            "nombre": nombre, "username": username, "rol": "administrador",
+            "activo": "1", "password": password, "password_confirmacion": confirmacion,
+        }, None, None)
+        usuario = Usuario(**valores)
+        usuario.establecer_password(password)
+        db.session.add(usuario)
+        db.session.flush()
+        usuario_id = usuario.id
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise RuntimeError("Alta revertida. Revisa el destino o el estado de la base.") from None
+    print(f"Administrador creado. ID: {usuario_id}")
+
+aprovisionar_administrador()
+```
+
+Cerrar el shell, retirar el acceso temporal y verificar el inicio de sesión del nuevo administrador en una sesión independiente. Si el procedimiento forma parte de una intervención en producción, registrar el resultado y conservar la configuración de `SECRET_KEY`.
+
 ## Entorno comprobado y reproducibilidad
 
 Versiones observadas localmente, como referencia de validación, no como un archivo de bloqueo:

@@ -12,6 +12,7 @@ from app.models import Contenedor, DispositivoIoT, Medicion
 from app.services.medicion_service import calcular_llenado, procesar_medicion
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -42,6 +43,7 @@ class MedicionTests(unittest.TestCase):
         self.context.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.dispositivo = db.session.scalar(db.select(DispositivoIoT))
         self.client = self.app.test_client()
 
@@ -177,13 +179,13 @@ class MedicionTests(unittest.TestCase):
         for path in (ruta, historial):
             self.assertEqual(self.client.get(path).status_code, 302)
         self.assertEqual(self.client.post(ruta, data=self.datos()).status_code, 302)
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         for path in (ruta, historial):
             self.assertEqual(self.client.get(path).status_code, 403)
         self.assertEqual(self.client.post(ruta, data={**self.datos(), "csrf_token": self.token()}).status_code, 403)
         self.assertEqual(self.cantidad(), 0)
         self.client.post("/logout", data={"csrf_token": self.token()})
-        self.login("admin", "Admin123!")
+        self.login("admin", CLAVE_ADMIN_PRUEBA)
         self.assertEqual(self.client.get(ruta).status_code, 200)
         self.assertEqual(self.client.post(ruta, data=self.datos()).status_code, 400)
         respuesta = self.client.post(ruta, data={**self.datos(), "csrf_token": self.token()}, follow_redirects=True)
