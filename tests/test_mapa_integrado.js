@@ -25,6 +25,7 @@ class Nodo {
 
     constructor(tag) { this.tag = tag; }
     append(...hijos) { this.children.push(...hijos); }
+    replaceChildren(...hijos) { this.children = hijos; }
     addEventListener(evento, callback) { this.eventos[evento] = callback; }
     setAttribute(nombre, valor) { this.atributos[nombre] = valor; }
     click() { if (!this.disabled) return this.eventos.click?.(); }
@@ -78,7 +79,10 @@ function montar({fallos = 0, puntos = registros} = {}) {
         "mapa-publico": {dataset: {endpoint: "/public/datos", importedUrl: "/static/puntos_reciclaje.json"}},
         "datos-mapa-publico": {textContent: "[]"},
         "mapa-aviso": new Nodo("p"), "estado-filtros-mapa": new Nodo("p"),
-        "ubicar-mas-cercano": new Nodo("button"), "reintentar-puntos-mapa": new Nodo("button")
+        "ubicar-mas-cercano": new Nodo("button"), "reintentar-puntos-mapa": new Nodo("button"),
+        "tarjetas-puntos-convencionales": new Nodo("div"),
+        "contador-puntos-convencionales": new Nodo("span"),
+        "estado-tarjetas-convencionales": new Nodo("p")
     };
     const estado = {fallos, posicion: null, errorGeolocalizacion: null};
     const contexto = {L, URL, URLSearchParams, AbortController,
@@ -220,6 +224,63 @@ test("la geolocalización usa el filtro activo y abre únicamente el registro m�
     boton.click();
     assert.match(nodos["mapa-aviso"].textContent, /No autorizaste/);
     assert.equal(boton.disabled, false);
+});
+
+test("las tarjetas convencionales replican el formato de las tarjetas de la app", async () => {
+    const {nodos} = montar();
+    await siguienteTurno();
+    const contenedor = nodos["tarjetas-puntos-convencionales"];
+    assert.equal(contenedor.children.length, 181);
+    assert.equal(nodos["contador-puntos-convencionales"].textContent, "181");
+    assert.match(nodos["estado-tarjetas-convencionales"].textContent, /Mostrando 181 de 181/);
+
+    const primera = contenedor.children[0];
+    assert.equal(primera.tag, "div");
+    const tarjeta = primera.children[0];
+    assert.equal(tarjeta.tag, "article");
+    assert.equal(tarjeta.className, "card h-100");
+    assert.equal(tarjeta.atributos["data-punto-convencional-id"], "0");
+    const cuerpo = tarjeta.children[0];
+    assert.equal(cuerpo.className, "card-body");
+    const [titulo, direccion, tituloMateriales, materiales, categoria] = cuerpo.children;
+    assert.equal(titulo.className, "h4 card-title");
+    assert.equal(titulo.textContent, registros[0].nombre);
+    assert.equal(direccion.className, "small text-secondary point-address");
+    assert.equal(direccion.children[1].textContent, "club regata");
+    assert.equal(tituloMateriales.className, "visually-hidden");
+    assert.deepEqual(materiales.children.map(nodo => nodo.textContent), ["Latas de aluminio", "PET 1"]);
+    assert.equal(categoria.textContent, `Categoría: ${registros[0].categoria.replace(" (61)", "")}`);
+});
+
+test("las tarjetas convencionales respetan los filtros de material del mapa", async () => {
+    const {filtros, nodos} = montar();
+    await siguienteTurno();
+    const contenedor = nodos["tarjetas-puntos-convencionales"];
+    filtros.vidrio.click();
+    assert.equal(contenedor.children.length, 51);
+    assert.equal(nodos["contador-puntos-convencionales"].textContent, "51");
+    const titulos = contenedor.children.map(nodo => nodo.children[0].children[0].children[0].textContent).sort();
+    assert.deepEqual(titulos, nombresPorMaterial("vidrio"));
+    filtros.vidrio.click();
+    assert.equal(contenedor.children.length, 181);
+    assert.equal(nodos["contador-puntos-convencionales"].textContent, "181");
+});
+
+test("el popup convencional muestra solo los campos esenciales ya usados por la app", async () => {
+    const {mapa, capas} = montar();
+    await siguienteTurno();
+    mapa.setView(mapa.centro, 16);
+    const capa = [...capas].find(candidata => candidata.opciones.icon.className === "punto-importado-icono");
+    const [tipo, titulo, ubicacion, materiales, categoria] = capa.popup.contenido.children;
+    assert.equal(capa.popup.contenido.children.length, 5);
+    assert.equal(tipo.textContent, "Punto limpio convencional");
+    assert.equal(titulo.textContent, capa.opciones.title);
+    assert.ok(ubicacion.textContent.length > 0);
+    assert.match(materiales.textContent, /^Materiales: /);
+    assert.match(categoria.textContent, /^Categoría: /);
+    for (const nodo of capa.popup.contenido.children) {
+        assert.doesNotMatch(nodo.textContent, /Coordenadas|Google Maps|Convenio|Administración|Folio|^N°|^ID /);
+    }
 });
 
 test("una caída temporal del JSON recupera los puntos con un reintento automático", async () => {

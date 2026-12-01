@@ -88,8 +88,7 @@
     box-shadow: 0 0 0 2px rgba(var(--eco-primary-rgb), .12);
 }
 
-.mapa-filtro-icono,
-.punto-importado-icono span {
+.mapa-filtro-icono {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -137,18 +136,34 @@
 }
 .mapa-leyenda i.leyenda-inteligente {
     background: var(--eco-moss);
-    border-radius: 3px;
 }
 
-.punto-importado-icono {
+/* Los marcadores del mapa comparten la misma forma: pin circular con borde blanco */
+.punto-importado-icono,
+.punto-inteligente-icono {
     border: none;
     background: transparent;
 }
-.punto-importado-icono span {
+.punto-importado-icono span,
+.punto-inteligente-icono span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 34px;
     height: 34px;
     border: 3px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 800;
     box-shadow: 0 4px 12px rgba(12,42,32,.28);
+}
+.punto-inteligente-icono span {
+    background: var(--eco-moss);
+}
+.punto-inteligente-icono svg {
+    width: 18px;
+    height: 18px;
 }
 
 .mapa-popup .mapa-tipo {
@@ -167,11 +182,21 @@
     background: rgba(var(--eco-primary-rgb), .12);
     color: var(--eco-moss);
 }
-.mapa-popup .mapa-vigencia {
-    border-top: 1px solid var(--eco-border);
-    padding-top: .45rem;
-    color: var(--eco-warning-text);
-    font-weight: 700;
+
+/* Tarjetas de puntos limpios convencionales: mismo formato que las de EcoValdivia */
+.conventional-points {
+    margin-top: 1.75rem;
+}
+.conventional-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.conventional-grid .card-body {
+    display: flex;
+    flex-direction: column;
+}
+.conventional-grid .material-badge {
+    padding: .35rem .6rem;
+    font-size: .75rem;
 }
 
 .mapa-puntos-coincidentes details {

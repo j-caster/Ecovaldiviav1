@@ -36,6 +36,7 @@ function montar({leaflet = true} = {}) {
     const L = {
         map: () => mapa,
         tileLayer: () => ({addTo() { return this; }, on() {}}),
+        divIcon: opciones => opciones,
         marker: posicion => {
             const popup = {
                 options: {autoPan: true},

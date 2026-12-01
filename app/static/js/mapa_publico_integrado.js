@@ -33,6 +33,9 @@
     const datos = document.getElementById("datos-mapa-publico");
     const aviso = document.getElementById("mapa-aviso");
     const estadoFiltros = document.getElementById("estado-filtros-mapa");
+    const contenedorTarjetas = document.getElementById("tarjetas-puntos-convencionales");
+    const contadorTarjetas = document.getElementById("contador-puntos-convencionales");
+    const estadoTarjetas = document.getElementById("estado-tarjetas-convencionales");
     if (!contenedor || !datos) return;
 
     let puntosInteligentes = [];
@@ -70,44 +73,65 @@
         return contenido;
     }
 
-    function textoPlanoDescripcion(descripcion) {
-        if (typeof descripcion !== "string") return "Descripción no disponible.";
-        return descripcion
-            .replace(/<br\s*\/?>/gi, "\n")
+    function limpiarTexto(valor) {
+        if (typeof valor !== "string") return "";
+        return valor
+            .replace(/<br\s*\/?>/gi, " ")
             .replace(/<[^>]*>/g, " ")
             .replace(/&lt;/gi, "<")
             .replace(/&gt;/gi, ">")
             .replace(/&amp;/gi, "&")
             .replace(/\s+/g, " ")
-            .trim() || "Descripción no disponible.";
+            .trim();
     }
 
-    function ubicacionImportada(punto) {
-        const texto = textoPlanoDescripcion(punto.descripcion);
-        const coincidencia = texto.match(/Ubicación\s+(.+?)(?:\s+Materiales\b|$)/i);
-        if (coincidencia) return coincidencia[1].trim();
-        return `Latitud ${punto.latitud}, longitud ${punto.longitud}`;
+    // El origen (Google My Maps) guarda cada dato como "Etiqueta valor<br>...".
+    // Se extraen solo los campos que la app ya muestra en sus propias tarjetas.
+    function campoImportado(segmentos, etiquetas) {
+        for (const etiqueta of etiquetas) {
+            const prefijo = `${etiqueta.toLowerCase()} `;
+            for (const segmento of segmentos) {
+                if (segmento.toLowerCase().startsWith(prefijo)) {
+                    return segmento.slice(prefijo.length).trim();
+                }
+            }
+        }
+        return "";
     }
 
-    function popupImportado(punto, categoria) {
+    function detalleImportado(punto) {
+        const segmentos = String(punto.descripcion || "").split(/<br\s*\/?>/i)
+            .map(limpiarTexto).filter(Boolean);
+        const ubicacion = campoImportado(segmentos, ["Dirección ruta", "Dirección", "Ubicación", "Lugar"]);
+        const materiales = campoImportado(segmentos, ["Materiales", "Material"])
+            .split(/\s+y\s+|,\s*/)
+            .map(valor => valor.replace(/\s*\([^)]*\)\s*$/, "").trim())
+            .filter(Boolean);
+        const categoria = String(punto.categoria || "").replace(/\s*\(\d+\)\s*$/, "").trim();
+        return {
+            ubicacion: ubicacion || `Latitud ${punto.latitud}, longitud ${punto.longitud}`,
+            materiales,
+            categoria: categoria || "Sin categoría"
+        };
+    }
+
+    function popupImportado(punto) {
+        const detalle = detalleImportado(punto);
         const contenido = document.createElement("div");
         contenido.className = "mapa-popup";
         const tipo = document.createElement("span");
         tipo.className = "mapa-tipo convencional";
-        tipo.textContent = "Punto convencional";
+        tipo.textContent = "Punto limpio convencional";
         const titulo = document.createElement("h3");
         titulo.className = "h6";
         titulo.textContent = String(punto.nombre || "Punto de reciclaje");
-        const categoriaTexto = document.createElement("p");
-        categoriaTexto.textContent = `Categoría: ${categoria}`;
-        const descripcion = document.createElement("p");
-        descripcion.textContent = textoPlanoDescripcion(punto.descripcion);
         const ubicacion = document.createElement("p");
-        ubicacion.textContent = `Ubicación: ${ubicacionImportada(punto)}`;
-        const avisoVigencia = document.createElement("p");
-        avisoVigencia.className = "mapa-vigencia";
-        avisoVigencia.textContent = "Datos pendientes de verificación de vigencia.";
-        contenido.append(tipo, titulo, ubicacion, descripcion, categoriaTexto, avisoVigencia);
+        ubicacion.textContent = detalle.ubicacion;
+        const materiales = document.createElement("p");
+        materiales.textContent = `Materiales: ${detalle.materiales.join(", ") || "Sin materiales registrados"}`;
+        const categoria = document.createElement("p");
+        categoria.textContent = `Categoría: ${detalle.categoria}`;
+        contenido.append(tipo, titulo, ubicacion, materiales, categoria);
         return contenido;
     }
 
@@ -130,6 +154,16 @@
     function coordenadasValidas(punto) {
         return Number.isFinite(punto.latitud) && Number.isFinite(punto.longitud)
             && Math.abs(punto.latitud) <= 90 && Math.abs(punto.longitud) <= 180;
+    }
+
+    function iconoInteligente() {
+        return L.divIcon({
+            className: "punto-inteligente-icono",
+            html: '<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+                + '<path d="M12 3.8 15 9.4 9 9.4ZM18 14.4 12 14.4 15 20ZM6 14.4 12 14.4 9 20Z"/></svg></span>',
+            iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -30]
+        });
     }
 
     function actualizarMapaInteligente(nuevosPuntos) {
@@ -157,7 +191,7 @@
                     popup.options.autoPan = autoPan;
                 }
             } else {
-                const marcador = L.marker(posicion, {title: punto.nombre, alt: punto.nombre})
+                const marcador = L.marker(posicion, {title: punto.nombre, alt: punto.nombre, icon: iconoInteligente()})
                     .addTo(mapa).bindPopup(popupInteligente(punto), {maxWidth: 300});
                 marcadoresInteligentes.set(id, {marcador, latitud: punto.latitud, longitud: punto.longitud});
             }
@@ -291,7 +325,7 @@
                 html: `<span style="background:${color}" aria-hidden="true">${icono}</span>`,
                 iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -30]
             })
-        }).bindPopup(popupImportado(punto, String(punto.categoria || "Sin categoría")), {maxWidth: 300});
+        }).bindPopup(popupImportado(punto), {maxWidth: 300});
     }
 
     function vincularPuntosCoincidentes(marcador, miembros) {
@@ -305,7 +339,7 @@
             const detalle = document.createElement("details");
             const resumen = document.createElement("summary");
             resumen.textContent = String(punto.nombre || "Punto de reciclaje");
-            detalle.append(resumen, popupImportado(punto, String(punto.categoria || "Sin categoría")));
+            detalle.append(resumen, popupImportado(punto));
             contenido.append(detalle);
             detalles.set(id, detalle);
             detalle.addEventListener("toggle", () => {
@@ -372,10 +406,72 @@
         }
     }
 
+    const ICONO_UBICACION = '<svg class="eco-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+        + '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg>';
+
+    function tarjetaConvencional(registro) {
+        const detalle = detalleImportado(registro.punto);
+        const envoltorio = document.createElement("div");
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "card h-100";
+        tarjeta.setAttribute("data-punto-convencional-id", String(registro.id));
+        const cuerpo = document.createElement("div");
+        cuerpo.className = "card-body";
+
+        const titulo = document.createElement("h2");
+        titulo.className = "h4 card-title";
+        titulo.textContent = String(registro.punto.nombre || "Punto de reciclaje");
+        const direccion = document.createElement("p");
+        direccion.className = "small text-secondary point-address";
+        const icono = document.createElement("span");
+        icono.innerHTML = ICONO_UBICACION;
+        const textoDireccion = document.createElement("span");
+        textoDireccion.textContent = detalle.ubicacion;
+        direccion.append(icono, textoDireccion);
+
+        const tituloMateriales = document.createElement("h3");
+        tituloMateriales.className = "visually-hidden";
+        tituloMateriales.textContent = "Materiales aceptados";
+        const materiales = document.createElement("div");
+        materiales.className = "d-flex flex-wrap gap-1 mb-2";
+        for (const material of detalle.materiales) {
+            const insignia = document.createElement("span");
+            insignia.className = "badge material-badge";
+            insignia.textContent = material;
+            materiales.append(insignia);
+        }
+        if (!detalle.materiales.length) {
+            const sinMateriales = document.createElement("span");
+            sinMateriales.className = "small text-secondary";
+            sinMateriales.textContent = "Sin materiales registrados.";
+            materiales.append(sinMateriales);
+        }
+        const categoria = document.createElement("p");
+        categoria.className = "small text-secondary mb-0";
+        categoria.textContent = `Categoría: ${detalle.categoria}`;
+
+        cuerpo.append(titulo, direccion, tituloMateriales, materiales, categoria);
+        tarjeta.append(cuerpo);
+        envoltorio.append(tarjeta);
+        return envoltorio;
+    }
+
+    function renderizarTarjetasConvencionales() {
+        if (contadorTarjetas) contadorTarjetas.textContent = String(puntosVisibles.length);
+        if (estadoTarjetas && registrosImportados.length) {
+            estadoTarjetas.textContent = `Mostrando ${puntosVisibles.length} de ${registrosImportados.length} puntos limpios.`;
+        }
+        if (contenedorTarjetas) {
+            contenedorTarjetas.replaceChildren(...puntosVisibles.map(tarjetaConvencional));
+        }
+    }
+
     function aplicarFiltroImportado() {
         puntosVisibles = registrosImportados.filter(registro =>
             !filtroImportado || registro.categorias.includes(filtroImportado));
         actualizarCapasConvencionales();
+        renderizarTarjetasConvencionales();
         if (estadoFiltros) {
             const cantidad = puntosVisibles.length;
             const puntos = cantidad === 1 ? "1 punto convencional" : `${cantidad} puntos convencionales`;

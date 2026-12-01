@@ -227,8 +227,11 @@ class MapaPublicoTests(unittest.TestCase):
             'data-filtro-mapa="aceite"', 'data-filtro-mapa="neumaticos"',
             'id="ubicar-mas-cercano"', 'class="mapa-leyenda"',
             'mapa_publico_integrado.js',
+            'id="tarjetas-puntos-convencionales"', 'id="contador-puntos-convencionales"',
+            'id="estado-tarjetas-convencionales"', 'class="point-list conventional-grid"',
         ):
             self.assertIn(fragmento, html)
+        self.assertLess(html.index('id="mapa-publico"'), html.index('id="tarjetas-puntos-convencionales"'))
         with self.client.get("/static/puntos_reciclaje.json") as respuesta:
             self.assertEqual(respuesta.status_code, 200)
             importados = respuesta.json
