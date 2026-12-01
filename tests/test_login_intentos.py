@@ -7,6 +7,7 @@ from app.extensions import db
 from app.models import IntentoLogin
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -21,6 +22,7 @@ class LoginIntentosTests(unittest.TestCase):
         self.contexto.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.client = self.app.test_client()
 
     def tearDown(self):
@@ -42,21 +44,21 @@ class LoginIntentosTests(unittest.TestCase):
     def test_bloqueo_tras_cinco_fallos(self):
         for _ in range(5):
             self.login("admin", "incorrecta")
-        respuesta = self.login("admin", "Admin123!")
+        respuesta = self.login("admin", CLAVE_ADMIN_PRUEBA)
         self.assertIn(b"Demasiados intentos", respuesta.data)
         self.assertEqual(self.client.get("/panel").status_code, 302)
 
     def test_bloqueo_por_ip_afecta_a_otros_usuarios(self):
         for _ in range(5):
             self.login("admin", "incorrecta")
-        respuesta = self.login("operador", "Operador123!")
+        respuesta = self.login("operador", CLAVE_OPERADOR_PRUEBA)
         self.assertIn(b"Demasiados intentos", respuesta.data)
         self.assertEqual(self.client.get("/panel").status_code, 302)
 
     def test_exito_funciona_con_menos_de_cinco_fallos(self):
         for _ in range(2):
             self.login("admin", "incorrecta")
-        self.assertEqual(self.login("admin", "Admin123!").status_code, 302)
+        self.assertEqual(self.login("admin", CLAVE_ADMIN_PRUEBA).status_code, 302)
         self.assertEqual(self.client.get("/panel").status_code, 200)
 
     def test_cada_fallo_queda_registrado(self):

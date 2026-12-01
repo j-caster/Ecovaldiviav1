@@ -10,6 +10,7 @@ from app import create_app
 from app.extensions import db
 from app.models import Usuario
 from config import Config
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA
 
 
 class TestConfig(Config):
@@ -24,11 +25,11 @@ class UsuariosTests(unittest.TestCase):
         self.context.push()
         db.create_all()
         self.admin = Usuario(nombre="Administración", username="admin", rol="administrador", activo=True)
-        self.admin.establecer_password("Admin123!")
+        self.admin.establecer_password(CLAVE_ADMIN_PRUEBA)
         db.session.add(self.admin)
         db.session.commit()
         self.client = self.app.test_client()
-        self.login(self.client, "admin", "Admin123!")
+        self.login(self.client, "admin", CLAVE_ADMIN_PRUEBA)
 
     def tearDown(self):
         db.session.remove()

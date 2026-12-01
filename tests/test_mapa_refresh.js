@@ -1,18 +1,21 @@
-// Comprobación del adaptador de actualización con DOM/Leaflet mínimos.
+// Comprobaciones del refresco que ejecuta la portada.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const test = require("node:test");
 const vm = require("node:vm");
+
+const script = fs.readFileSync(path.join(__dirname, "../app/static/js/mapa_publico_integrado.js"), "utf8");
+const inicial = {punto_id: 1, nombre: "Punto", direccion: "Dirección", latitud: -39.8,
+    longitud: -73.2, materiales: ["Vidrio"], contenedores: [{codigo: "C1", estado: "Medio",
+        porcentaje_llenado: 50, ultima_actualizacion: null}]};
 
 class Nodo {
     constructor() { this.children = []; this.textContent = ""; }
     append(...nodos) { this.children.push(...nodos); }
 }
 
-async function main() {
-    const inicial = {punto_id: 1, nombre: "Punto", direccion: "Dirección", latitud: -39.8,
-        longitud: -73.2, materiales: ["Vidrio"], contenedores: [{codigo: "C1", estado: "Medio",
-            porcentaje_llenado: 50, ultima_actualizacion: null}]};
+function montar({leaflet = true} = {}) {
     const campos = {estado: new Nodo(), porcentaje: new Nodo(), fecha: new Nodo()};
     const bloque = {dataset: {contenedorCodigo: "C1"}, hidden: false,
         querySelector: selector => campos[selector.match(/"(.*?)"/)[1]]};
@@ -21,73 +24,123 @@ async function main() {
     const nodos = {
         "mapa-publico": {dataset: {endpoint: "/public/datos"}},
         "datos-mapa-publico": {textContent: JSON.stringify([inicial])},
-        "mapa-aviso": new Nodo(), "material": {value: "3"}
+        "mapa-aviso": new Nodo(), "estado-filtros-mapa": new Nodo(), "material": {value: "3"}
     };
     const timers = [], solicitudes = [], marcadores = [], eventos = {};
-    let mapasCreados = 0, centrados = 0, removidos = 0, movimientos = 0;
-    const mapa = {setView: () => { centrados++; }, fitBounds: () => { centrados++; },
-        removeLayer: () => { removidos++; }};
+    const mapa = {
+        centrados: 0, removidos: 0, desplazamientos: 0,
+        setView(centro, zoom) { this.centrados++; this.centro = centro; this.zoom = zoom; },
+        removeLayer() { this.removidos++; },
+        on() {}
+    };
     const L = {
-        map: () => { mapasCreados++; return mapa; },
+        map: () => mapa,
         tileLayer: () => ({addTo() { return this; }, on() {}}),
-        marker: () => {
-            const marcador = {addTo() { return this; }, bindPopup(p) { this.popup = p; return this; },
-                setPopupContent(p) { this.popup = p; }, setLatLng() { movimientos++; }};
+        marker: posicion => {
+            const popup = {
+                options: {autoPan: true},
+                setContent(contenido) {
+                    this.contenido = contenido;
+                    if (this.abierto && this.options.autoPan) mapa.desplazamientos++;
+                }
+            };
+            const marcador = {
+                posicion, movimientos: 0, popup,
+                addTo() { return this; },
+                bindPopup(p) { popup.setContent(p); return this; },
+                getPopup() { return popup; },
+                setLatLng(posicion) {
+                    this.posicion = posicion;
+                    this.movimientos++;
+                    if (popup.abierto && popup.options.autoPan) mapa.desplazamientos++;
+                }
+            };
             marcadores.push(marcador);
             return marcador;
         }
     };
-    let nuevaRespuesta = {puntos: [{...inicial, materiales: ["<script>texto</script>"],
-        contenedores: [{codigo: "C1", estado: "Lleno", porcentaje_llenado: 96,
-            ultima_actualizacion: "2026-10-08T12:30:00Z"}]}]};
-    let fallar = false;
+    const estado = {
+        respuesta: {puntos: [{...inicial, materiales: ["<script>texto</script>"],
+            contenedores: [{codigo: "C1", estado: "Lleno", porcentaje_llenado: 96,
+                ultima_actualizacion: "2026-10-08T12:30:00Z"}]}]},
+        fallar: false
+    };
     const contexto = {L, URL, URLSearchParams, AbortController,
-        window: {L, location: {href: "http://localhost/?material=2", search: "?material=2"},
+        window: {L: leaflet ? L : undefined, location: {href: "http://localhost/?material=2", search: "?material=2"},
             addEventListener: (nombre, fn) => { eventos[nombre] = fn; }},
         document: {getElementById: id => nodos[id], createElement: () => new Nodo(),
-            querySelectorAll: () => [tarjeta]},
+            querySelectorAll: selector => selector === "article[data-punto-id]" ? [tarjeta] : []},
         setTimeout: (fn, ms) => { const t = {fn, ms}; timers.push(t); return t; },
         clearTimeout: t => { const i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); },
         console: {debug() {}},
-        fetch: async url => { solicitudes.push(String(url)); if (fallar) throw new Error("temporal");
-            return {ok: true, json: async () => nuevaRespuesta}; }
+        fetch: async url => {
+            solicitudes.push(String(url));
+            if (estado.fallar) throw new Error("temporal");
+            return {ok: true, json: async () => estado.respuesta};
+        }
     };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/static/js/mapa_publico.js"), "utf8"), contexto);
-    assert.equal(mapasCreados, 1);
-    assert.equal(timers.length, 1);
-    assert.equal(timers[0].ms, 5000);
-    await timers.shift().fn();
-    assert.equal(solicitudes[0], "http://localhost/public/datos?material=2");
-    assert.equal(campos.estado.textContent, "Lleno");
-    assert.equal(campos.porcentaje.textContent, "96.0%");
-    assert.notEqual(campos.fecha.textContent, "Sin actualización registrada");
-    assert.match(marcadores[0].popup.children[2].textContent, /<script>texto<\/script>/);
-    assert.equal(marcadores.length, 1);
-    assert.equal(movimientos, 0);
-    assert.equal(centrados, 1);
-    assert.equal(timers.length, 1);
-    fallar = true;
-    await timers.shift().fn();
-    assert.equal(campos.porcentaje.textContent, "96.0%");
-    assert.equal(removidos, 0);
-    assert.equal(timers.length, 1);
-    fallar = false;
-    nuevaRespuesta.puntos[0].latitud = -39.9;
-    await timers.shift().fn();
-    assert.equal(movimientos, 1);
-    assert.equal(marcadores.length, 1);
-    nuevaRespuesta = {puntos: []};
-    await timers.shift().fn();
-    assert.equal(removidos, 1);
-    assert.equal(tarjeta.parentElement.hidden, true);
-    nuevaRespuesta = {puntos: [inicial]};
-    await timers.shift().fn();
-    assert.equal(marcadores.length, 2);
-    assert.equal(tarjeta.parentElement.hidden, false);
-    assert.equal(mapasCreados, 1);
-    eventos.pagehide();
-    assert.equal(timers.length, 0);
-    console.log("Mapa público: filtro, tarjetas, popups, marcadores reutilizados y reintento OK.");
+    vm.runInNewContext(script, contexto);
+    async function consultar() {
+        assert.equal(timers.length, 1);
+        assert.equal(timers[0].ms, 5000);
+        await timers.shift().fn();
+    }
+    return {estado, mapa, marcadores, solicitudes, campos, consultar, tarjeta, nodos, timers, eventos};
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+test("refresca el popup abierto y las tarjetas sin cambiar la vista ni mover coordenadas iguales", async () => {
+    const {mapa, consultar, solicitudes, campos, marcadores, estado, tarjeta, eventos, timers} = montar();
+    const marcador = marcadores[0];
+    marcador.popup.abierto = true;
+    mapa.setView([-40.1, -73.3], 10);
+    await consultar();
+
+    assert.deepEqual(solicitudes, ["http://localhost/public/datos?material=2"]);
+    assert.equal(campos.estado.textContent, "Lleno");
+    assert.equal(campos.porcentaje.textContent, "96.0%");
+    assert.match(campos.fecha.textContent, /08-10-2026/);
+    assert.ok(marcador.popup.contenido.children.some(nodo => nodo.textContent.includes("<script>texto</script>")));
+    assert.equal(marcador.movimientos, 0);
+    assert.equal(marcadores.length, 1);
+    assert.deepEqual(mapa.centro, [-40.1, -73.3]);
+    assert.equal(mapa.zoom, 10);
+    assert.equal(mapa.centrados, 2);
+    assert.equal(mapa.desplazamientos, 0);
+    assert.equal(marcador.popup.options.autoPan, true);
+
+    estado.fallar = true;
+    await consultar();
+    assert.equal(campos.porcentaje.textContent, "96.0%");
+    assert.equal(mapa.removidos, 0);
+
+    estado.fallar = false;
+    estado.respuesta.puntos[0].longitud = -73.1;
+    await consultar();
+    assert.equal(marcador.movimientos, 1);
+    assert.deepEqual(Array.from(marcador.posicion), [-39.8, -73.1]);
+    assert.equal(mapa.desplazamientos, 0);
+    await consultar();
+    assert.equal(marcador.movimientos, 1);
+
+    estado.respuesta = {puntos: []};
+    await consultar();
+    assert.equal(mapa.removidos, 1);
+    assert.equal(tarjeta.parentElement.hidden, true);
+
+    estado.respuesta = {puntos: [inicial]};
+    await consultar();
+    assert.equal(marcadores.length, 2);
+    assert.equal(tarjeta.parentElement.hidden, false);
+    eventos.pagehide();
+    assert.equal(timers.length, 0);
+});
+
+test("las tarjetas siguen consultando y actualizándose sin Leaflet", async () => {
+    const {nodos, consultar, solicitudes, campos, marcadores} = montar({leaflet: false});
+    assert.match(nodos["mapa-aviso"].textContent, /No se pudo cargar el mapa/);
+    assert.match(nodos["estado-filtros-mapa"].textContent, /requieren el mapa interactivo/);
+    await consultar();
+    assert.equal(solicitudes.length, 1);
+    assert.equal(campos.porcentaje.textContent, "96.0%");
+    assert.equal(marcadores.length, 0);
+});

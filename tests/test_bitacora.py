@@ -11,6 +11,7 @@ from app.extensions import db
 from app.models import Bitacora, Contenedor, DispositivoIoT, Horario, PuntoReciclaje, Usuario
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -25,9 +26,10 @@ class BitacoraTests(unittest.TestCase):
         self.context.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.admin = db.session.scalar(db.select(Usuario).where(Usuario.username == "admin"))
         self.client = self.app.test_client()
-        self.login(self.client, "admin", "Admin123!")
+        self.login(self.client, "admin", CLAVE_ADMIN_PRUEBA)
 
     def tearDown(self):
         db.session.remove()
@@ -132,7 +134,7 @@ class BitacoraTests(unittest.TestCase):
 
     def test_operador_recibe_403(self):
         operador = self.app.test_client()
-        self.login(operador, "operador", "Operador123!")
+        self.login(operador, "operador", CLAVE_OPERADOR_PRUEBA)
         g.pop("_login_user", None)
         self.assertEqual(operador.get("/admin/bitacora").status_code, 403)
 

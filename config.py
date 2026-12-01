@@ -23,6 +23,8 @@ class Config:
     """Configuración base de la aplicación."""
 
     TESTING = False
+    ECOV_ENTORNO = os.environ.get("ECOV_ENTORNO", "produccion").strip().lower()
+    EN_RENDER = _booleano("RENDER")
     SQLALCHEMY_DATABASE_URI = _url_basedatos()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # Sin variable de entorno, clave temporal para desarrollo; cambia al reiniciar.

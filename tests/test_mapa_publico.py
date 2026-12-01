@@ -52,7 +52,7 @@ class MapaPublicoTests(unittest.TestCase):
         self.assertIn("vendor/bootstrap/bootstrap.min.css", html)
         for externo in ("cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com"):
             self.assertNotIn(externo, html)
-        self.assertIn("js/mapa_publico.js", html)
+        self.assertIn("js/mapa_publico_integrado.js", html)
         self.assertLess(html.index('id="material"'), html.index('id="mapa-publico"'))
         self.assertLess(html.index('id="mapa-publico"'), html.index('class="card h-100"'))
         self.assertEqual(len(puntos), 9)
@@ -217,6 +217,23 @@ class MapaPublicoTests(unittest.TestCase):
         self.assertEqual(coordenada_valida(180, 180), 180)
         for valor in (None, "inválido", float("nan"), float("inf"), -91, 91):
             self.assertIsNone(coordenada_valida(valor, 90))
+
+    def test_mapa_hibrido_expone_controles_leyenda_y_json_importado(self):
+        html, _ = self.respuesta()
+        for fragmento in (
+            'data-imported-url="/static/puntos_reciclaje.json"',
+            'data-filtro-mapa="vidrio"', 'data-filtro-mapa="pilas"',
+            'data-filtro-mapa="aluminio"', 'data-filtro-mapa="pet"',
+            'data-filtro-mapa="aceite"', 'data-filtro-mapa="neumaticos"',
+            'id="ubicar-mas-cercano"', 'class="mapa-leyenda"',
+            'mapa_publico_integrado.js',
+        ):
+            self.assertIn(fragmento, html)
+        with self.client.get("/static/puntos_reciclaje.json") as respuesta:
+            self.assertEqual(respuesta.status_code, 200)
+            importados = respuesta.json
+        self.assertEqual(len(importados), 181)
+        self.assertTrue(all(set(p) == {"nombre", "categoria", "latitud", "longitud", "descripcion"} for p in importados))
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from app.models import Contenedor, DispositivoIoT, Material, Medicion, PuntoReci
 from app.services.medicion_service import procesar_medicion
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -23,10 +24,11 @@ class ContenedorTests(unittest.TestCase):
         self.context.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.client = self.app.test_client()
         self.punto = db.session.scalar(db.select(PuntoReciclaje))
         self.material = db.session.scalar(db.select(Material))
-        self.login("admin", "Admin123!")
+        self.login("admin", CLAVE_ADMIN_PRUEBA)
 
     def tearDown(self):
         db.session.remove()

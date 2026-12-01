@@ -6,6 +6,7 @@ from sqlalchemy.exc import OperationalError
 
 from app import create_app
 from app.extensions import db
+from seed import cargar_datos, cargar_dispositivos
 
 logger = logging.getLogger(__name__)
 
@@ -45,19 +46,13 @@ def _relajar_modo_compuerta(engine):
 
 
 def _inicializar():
-    """Crear tablas y cargar datos de demostración (idempotente).
-
-    En Render el plan gratuito no ofrece Shell, por lo que la aplicación se
-    inicializa sola al arrancar: crea el esquema si falta y agrega solo los
-    registros de demostración ausentes.
-    """
+    """Crear el esquema e inicializar únicamente datos operacionales faltantes."""
     with app.app_context():
         db.create_all()
         _agregar_calibracion_dispositivo(db.engine)
         _relajar_modo_compuerta(db.engine)
         from seed import cargar_datos  # import tardío: no ejecuta el main de seed.py
         cargar_datos()
-        from seed import cargar_dispositivos
         cargar_dispositivos()
 
 

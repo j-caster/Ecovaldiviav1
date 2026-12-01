@@ -78,7 +78,7 @@ docs/                  Revisión y validación de entrega
 config.py              Configuración
 run.py                 Servidor Flask de desarrollo
 udp_worker.py          Entrada explícita del worker
-seed.py                Datos y usuarios de demostración
+seed.py                Inicialización de datos y comando local de usuarios demo
 migrate_hito8.py        Migración aditiva para bases anteriores al Hito 8
 migrate_hito10.py       Agrega contenedor.material_id en bases existentes
 descargar_librerias.py  Baja Bootstrap, Leaflet y las fuentes a static/vendor
@@ -106,7 +106,7 @@ python seed.py
 python run.py
 ```
 
-Abrir <http://127.0.0.1:5000/>. El seed crea todas las tablas en una base nueva y carga datos sin duplicar registros ni sobrescribir los existentes. Flask no inicializa la base automáticamente. La base se ubica en `instance/ecovaldivia.db`; ejecutar desde la raíz mantiene disponibles los archivos y comandos del proyecto.
+Abrir <http://127.0.0.1:5000/>. Tanto `python seed.py` como el arranque con `run.py` crean el esquema que falte y cargan datos operacionales de forma idempotente. Las cuentas se administran por separado. La base SQLite predeterminada se ubica en `instance/ecovaldivia.db`. Ejecutar desde la raíz mantiene disponibles los archivos y comandos del proyecto.
 
 Si PowerShell bloquea la activación, no hace falta cambiar su política: usar directamente el ejecutable del entorno.
 
@@ -144,14 +144,16 @@ Solo ese script necesita internet. Las teselas del mapa siguen viniendo de OpenS
 
 ## Usuarios de demostración
 
-Credenciales públicas definidas en `seed.py`, exclusivamente para desarrollo:
+En una base SQLite local de desarrollo, ejecutar la opción explícita desde una terminal interactiva de confianza.
 
-| Rol | Usuario | Contraseña |
-| --- | --- | --- |
-| Administrador | `admin` | `Admin123!` |
-| Operador | `operador` | `Operador123!` |
+```powershell
+$env:ECOV_ENTORNO = "desarrollo"
+.\.venv\Scripts\python.exe seed.py --usuarios-demo
+```
 
-El ciudadano no inicia sesión. El seed guarda hashes, no contraseñas planas en SQLite. No restaura contraseñas de usuarios ya existentes. Antes de un entorno real, cambiar estas credenciales o desactivar las cuentas demo desde Administración → Usuarios. Las contraseñas nuevas requieren entre 8 y 128 caracteres y confirmación; al editar, dejar ambos campos vacíos conserva la contraseña. Un administrador no puede desactivar su propia cuenta ni quitar su propio rol. Las cuentas inactivas pierden acceso también en sesiones existentes.
+El comando ofrece crear `admin` y `operador` con sus roles correspondientes. Pide y confirma la contraseña de cada alta sin eco, usa el hash habitual y conserva cualquier cuenta que ya exista con ese nombre. Render, el entorno de producción y las conexiones distintas de SQLite local rechazan esta opción. `ECOV_ENTORNO` se lee del entorno del proceso y su valor predeterminado es `produccion`.
+
+El ciudadano no requiere iniciar sesión. Un administrador legítimo puede gestionar cuentas desde Administración → Usuarios. Las cuentas inactivas pierden acceso también en sesiones existentes.
 
 Los puntos, coordenadas, direcciones, materiales, horarios y porcentajes iniciales de demostración son ilustrativos y no información oficial. El dispositivo `DEMO-IOT-01` está asociado a `DEMO-CENTRO-01`. El estado inicial no equivale a telemetría física: la conectividad será OFFLINE hasta recibir actividad.
 
@@ -211,10 +213,10 @@ python -m unittest discover -s tests -v
 python -m compileall -q app tests config.py run.py seed.py udp_worker.py migrate_hito8.py migrate_hito10.py descargar_librerias.py
 python -m pip check
 node --check app/static/js/main.js
-node --check app/static/js/mapa_publico.js
+node --check app/static/js/mapa_publico_integrado.js
 node --check app/static/js/panel.js
-node tests/test_mapa_refresh.js
-node tests/test_panel_refresh.js
+node --check app/static/js/aviso_ciudadano.js
+node --test tests/test_mapa_refresh.js tests/test_mapa_integrado.js tests/test_panel_refresh.js
 git diff --check
 git status --short
 ```
@@ -254,9 +256,9 @@ configurar variables a mano.
 
 1. Subir el repositorio a GitHub.
 2. En Render: **New → Blueprint** y elegir el repositorio. Render lee `render.yaml`, instala `requirements.txt`, crea la base PostgreSQL y publica el servicio con certificado HTTPS automático.
-3. `run.py` crea las tablas y carga los datos de demostración al arrancar (idempotente), así que no hace falta Shell ni ejecutar `python seed.py` a mano: el sitio queda listo al terminar el primer despliegue.
+3. `run.py` crea el esquema e inicializa los datos operacionales al arrancar. Una base nueva queda disponible para consulta pública. Para revisar cuentas existentes o aprovisionar el primer administrador legítimo, seguir el procedimiento de validación antes de habilitar el acceso operativo. [Procedimiento para cuentas en producción](docs/VALIDACION_ENTREGA.md#cuentas-de-demostración-en-producción)
 
-El Blueprint define `SECRET_KEY` (generada por Render, para que las sesiones sobrevivan a los reinicios), `SESSION_COOKIE_SECURE=1`, `DATABASE_URL` (tomada de la base PostgreSQL del propio Blueprint) y `PYTHON_VERSION`. Si se prefiere crear el servicio a mano, el comando de arranque es:
+El Blueprint define `ECOV_ENTORNO=produccion`, `SECRET_KEY` (generada por Render, para que las sesiones sobrevivan a los reinicios), `SESSION_COOKIE_SECURE=1`, `DATABASE_URL` (tomada de la base PostgreSQL del propio Blueprint) y `PYTHON_VERSION`. Para crear el servicio a mano, usar la misma configuración de entorno y el comando siguiente.
 
 ```bash
 gunicorn run:app --bind 0.0.0.0:$PORT --workers 1 --timeout 60
@@ -265,10 +267,9 @@ gunicorn run:app --bind 0.0.0.0:$PORT --workers 1 --timeout 60
 Notas de operación:
 
 - Con PostgreSQL los datos sobreviven a los despliegues. Con SQLite en Render el disco es efímero y la base se reinicia en cada publicación.
-- El chequeo de vida es `/salud`, que responde 200 sin tocar la base de datos. Así el despliegue queda arriba aunque todavía no se haya ejecutado `seed.py`; en cambio `/` falla hasta que existan las tablas.
+- El chequeo de vida `/salud` responde sin consultar la base. Comprobar también `/` y el acceso operativo durante la validación del despliegue.
 - Gunicorn es solo para el servidor: en Windows se sigue arrancando con `run.py`.
 - El **worker UDP no puede correr en Render**, porque el servicio solo expone HTTP/HTTPS y no puertos UDP. Para telemetría real hay que ejecutar `udp_worker.py` en un equipo con acceso a la red del dispositivo y apuntarlo a la misma base con `DATABASE_URL`.
-- Los usuarios que crea `seed.py` son de demostración: cambiar sus contraseñas antes de exponer el sitio.
 
 ## Seguridad y alcance de entrega
 

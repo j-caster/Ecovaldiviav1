@@ -9,6 +9,7 @@ from app.models import PuntoReciclaje
 from app.services.camara_service import PUNTO_CON_CAMARA
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -24,6 +25,7 @@ class CamaraTests(unittest.TestCase):
         self.contexto.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.client = self.app.test_client()
 
     def tearDown(self):
@@ -57,7 +59,7 @@ class CamaraTests(unittest.TestCase):
         self.assertIn("/login", respuesta.location)
 
     def test_operador_recibe_camara_sin_rtsp_url(self):
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         respuesta = self.client.get(f"/api/camara/{self.punto_camara().id}")
         self.assertEqual(respuesta.status_code, 200)
         datos = respuesta.json
@@ -67,13 +69,13 @@ class CamaraTests(unittest.TestCase):
         self.assertIn("stream_host", datos)
 
     def test_punto_sin_camara_responde_404(self):
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         respuesta = self.client.get(f"/api/camara/{self.punto_sin_camara().id}")
         self.assertEqual(respuesta.status_code, 404)
 
     def test_sin_rtsp_configurada_no_hay_camara(self):
         os.environ.pop("ECOV_CAMARA_RTSP_URL", None)
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         respuesta = self.client.get(f"/api/camara/{self.punto_camara().id}")
         self.assertEqual(respuesta.status_code, 404)
 
