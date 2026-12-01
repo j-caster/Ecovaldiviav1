@@ -25,6 +25,7 @@ from app.models import DispositivoIoT, EventoOperacional, Usuario
 from app.services.medicion_service import procesar_medicion
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -58,6 +59,7 @@ def snapshots():
     with app.app_context():
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         dispositivo = db.session.scalar(db.select(DispositivoIoT))
         for seq in range(3):
             procesar_medicion(dict(dispositivo_identificador=dispositivo.identificador,

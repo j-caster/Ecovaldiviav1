@@ -11,6 +11,7 @@ from app.extensions import db
 from app.models import Horario, Material, PuntoMaterial, PuntoReciclaje
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -25,9 +26,10 @@ class AdminTests(unittest.TestCase):
         self.context.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.client = self.app.test_client()
         self.punto = db.session.scalar(db.select(PuntoReciclaje))
-        self.login("admin", "Admin123!")
+        self.login("admin", CLAVE_ADMIN_PRUEBA)
 
     def tearDown(self):
         db.session.remove()
@@ -62,7 +64,7 @@ class AdminTests(unittest.TestCase):
 
     def test_every_admin_route_rejects_operator_and_anonymous(self):
         self.post("/logout")
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         paths = []
         with self.app.test_request_context():
             adapter = self.app.url_map.bind("localhost")

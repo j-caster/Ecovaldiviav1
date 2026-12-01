@@ -17,6 +17,7 @@ from app.services.panel_service import conectividad
 from config import Config
 from migrate_hito8 import actualizar_confirmacion
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_ADMIN_PRUEBA, CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -31,6 +32,7 @@ class PanelConfirmacionTests(unittest.TestCase):
         self.contexto.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         self.client = self.app.test_client()
         self.fecha = datetime.now(timezone.utc)
 
@@ -155,7 +157,7 @@ class PanelConfirmacionTests(unittest.TestCase):
 
     def test_operador_y_admin_endpoint_minimo_y_panel(self):
         self.lectura(0)
-        for nombre, password in (("operador", "Operador123!"), ("admin", "Admin123!")):
+        for nombre, password in (("operador", CLAVE_OPERADOR_PRUEBA), ("admin", CLAVE_ADMIN_PRUEBA)):
             self.login(nombre, password)
             respuesta = self.client.get("/panel/datos")
             self.assertEqual(respuesta.status_code, 200)
@@ -186,7 +188,7 @@ class PanelConfirmacionTests(unittest.TestCase):
         from app.integrations.udp_listener import ConfigUDP, procesar_datagrama
         from test_udp import HMAC_TEST, AEAD_TEST, paquete
         config = ConfigUDP("DEMO-IOT-01", HMAC_TEST, AEAD_TEST)
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         for seq in range(1, 4):
             # El worker y HTTP tienen app_context y sesiones independientes.
             with self.app.app_context():

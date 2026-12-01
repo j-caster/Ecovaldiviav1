@@ -197,9 +197,9 @@ class MapaPublicoTests(unittest.TestCase):
             'mapa_publico_integrado.js',
         ):
             self.assertIn(fragmento, html)
-        respuesta = self.client.get("/static/puntos_reciclaje.json")
-        self.assertEqual(respuesta.status_code, 200)
-        importados = respuesta.json
+        with self.client.get("/static/puntos_reciclaje.json") as respuesta:
+            self.assertEqual(respuesta.status_code, 200)
+            importados = respuesta.json
         self.assertEqual(len(importados), 181)
         self.assertTrue(all(set(p) == {"nombre", "categoria", "latitud", "longitud", "descripcion"} for p in importados))
 

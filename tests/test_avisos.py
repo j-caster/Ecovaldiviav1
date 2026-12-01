@@ -10,6 +10,7 @@ from app.services import aviso_service
 from app.services.aviso_service import MAX_AVISOS_POR_VENTANA, restablecer_limite
 from config import Config
 from seed import cargar_datos
+from tests.usuarios_prueba import CLAVE_OPERADOR_PRUEBA, cargar_usuarios_prueba
 
 
 class TestConfig(Config):
@@ -24,6 +25,7 @@ class AvisosCiudadanosTests(unittest.TestCase):
         self.contexto.push()
         db.create_all()
         cargar_datos()
+        cargar_usuarios_prueba()
         restablecer_limite()
         self.client = self.app.test_client()
 
@@ -108,7 +110,7 @@ class AvisosCiudadanosTests(unittest.TestCase):
     def test_operador_ve_aviso_y_lo_marca_atendido(self):
         punto = self.punto()
         self.enviar(punto.id, "CONTENEDOR_DANADO", "Puerta rota.")
-        self.assertEqual(self.login("operador", "Operador123!").status_code, 302)
+        self.assertEqual(self.login("operador", CLAVE_OPERADOR_PRUEBA).status_code, 302)
         respuesta = self.client.get("/operacion/avisos")
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn("Contenedor dañado", respuesta.get_data(as_text=True))
@@ -134,7 +136,7 @@ class AvisosCiudadanosTests(unittest.TestCase):
         self.assertEqual(aviso.foto_mime, "image/png")
         # Solo el operador puede ver la foto adjunta.
         self.assertEqual(self.client.get(f"/operacion/avisos/{aviso.id}/foto").status_code, 302)
-        self.login("operador", "Operador123!")
+        self.login("operador", CLAVE_OPERADOR_PRUEBA)
         respuesta_foto = self.client.get(f"/operacion/avisos/{aviso.id}/foto")
         self.assertEqual(respuesta_foto.status_code, 200)
         self.assertEqual(respuesta_foto.data, contenido)

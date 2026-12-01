@@ -4,8 +4,7 @@
 # apuntar a este archivo. Render instala las dependencias, crea la base Postgres
 # y entrega HTTPS automático en https://<nombre>.onrender.com
 #
-# run.py crea las tablas y carga los datos de demostración al arrancar
-# (idempotente), por lo que no hace falta Shell ni ejecutar python seed.py a mano.
+# run.py crea las tablas y carga los datos operacionales faltantes al arrancar.
 services:
   - type: web
     name: ecovaldivia
@@ -15,14 +14,15 @@ services:
     buildCommand: pip install -r requirements.txt
     # Un solo worker: la entrega no soporta workers concurrentes por dispositivo.
     startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --workers 1 --timeout 60
-    # /salud no consulta la base: el servicio pasa el chequeo aunque todavía no
-    # se hayan cargado datos (python seed.py se ejecuta después del despliegue).
+    # /salud comprueba que el servicio responde sin consultar la base de datos.
     healthCheckPath: /salud
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.10"
       - key: PYTHONUNBUFFERED
         value: "1"
+      - key: ECOV_ENTORNO
+        value: "produccion"
       # Render genera una clave estable: las sesiones sobreviven a los reinicios.
       - key: SECRET_KEY
         generateValue: true
