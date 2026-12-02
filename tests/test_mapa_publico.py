@@ -45,6 +45,7 @@ class MapaPublicoTests(unittest.TestCase):
         html, puntos = self.respuesta()
         self.assertIn('class="hero-ecovaldivia"', html)
         self.assertIn('id="material"', html)
+        self.assertIn('id="buscar-punto"', html)
         self.assertIn('id="mapa-publico"', html)
         # Las librerías se sirven desde el propio proyecto, sin depender de CDN.
         self.assertIn("vendor/leaflet/leaflet.css", html)
@@ -56,6 +57,23 @@ class MapaPublicoTests(unittest.TestCase):
         self.assertLess(html.index('id="material"'), html.index('id="mapa-publico"'))
         self.assertLess(html.index('id="mapa-publico"'), html.index('class="card h-100"'))
         self.assertEqual(len(puntos), 9)
+
+    def test_busqueda_por_nombre_o_direccion_ignora_tildes(self):
+        html, puntos = self.respuesta("/?q=las animas")
+        self.assertIn('value="las animas"', html)
+        self.assertEqual([p["nombre"] for p in puntos], ["Demostración — Las Ánimas"])
+        self.assertEqual(html.count('class="card h-100"'), 1)
+
+        datos = self.client.get("/public/datos?q=pedro montt").get_json()
+        self.assertEqual([p["nombre"] for p in datos["puntos"]], ["Parque Guillermo  Harnecker"])
+
+        vacio = self.client.get("/public/datos?q=no-existe-este-punto").get_json()
+        self.assertEqual(vacio["puntos"], [])
+
+    def test_filtro_material_y_busqueda_se_combinan(self):
+        material = db.session.scalar(db.select(Material).where(Material.nombre == "Vidrio"))
+        datos = self.client.get(f"/public/datos?material={material.id}&q=parque").get_json()
+        self.assertEqual([p["nombre"] for p in datos["puntos"]], ["Parque Krahmer", "Parque Saval"])
 
     def test_activos_incluidos_inactivos_excluidos(self):
         punto = db.session.scalar(db.select(PuntoReciclaje))

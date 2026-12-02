@@ -327,8 +327,10 @@ a:hover { color: var(--eco-forest); }
 
 .filter-card { margin-bottom: 1.25rem; background: var(--eco-surface); }
 .filter-card .card-body { padding: 1rem 1.25rem; }
-.public-filter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .85rem; }
-.public-filter .form-select { min-height: 42px; }
+.public-filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: end; gap: .85rem; }
+.public-filter-field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.public-filter-field .form-label { font-size: .8rem; color: var(--eco-gray); }
+.public-filter .form-select, .public-filter .form-control { min-height: 42px; }
 .public-filter .btn { padding: .55rem 1rem; }
 .filter-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .public-layout > *, .row > * { min-width: 0; }

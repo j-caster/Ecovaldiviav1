@@ -4,7 +4,7 @@ Aplicación web para consultar puntos de reciclaje en Valdivia y gestionar el es
 
 ## Funcionalidades implementadas
 
-- Consulta pública de puntos activos, materiales e instrucciones de preparación, horarios y filtro por material.
+- Consulta pública de puntos activos, materiales e instrucciones de preparación, horarios, filtro por material y búsqueda por nombre o dirección (sin distinguir mayúsculas ni tildes).
 - Mapa Leaflet con OpenStreetMap, marcadores y popups. Los puntos sin coordenadas válidas siguen apareciendo en las tarjetas.
 - Los 181 puntos limpios convencionales importados (`app/static/puntos_reciclaje.json`) usan el mismo formato que los puntos de EcoValdivia: marcador circular en el mapa, popup con nombre, ubicación, materiales y categoría, y tarjetas bajo el mapa que responden a los filtros por material.
 - Estado, porcentaje y fecha de actualización de contenedores activos; actualización pública mediante fetch cada 5 segundos, conservando el filtro.

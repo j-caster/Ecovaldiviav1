@@ -29,6 +29,41 @@
         return dias === 1 ? "hace 1 día" : `hace ${dias} días`;
     }
 
+    function normalizarTexto(valor) {
+        return String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function textoBusqueda() {
+        return entradaBusqueda ? normalizarTexto(entradaBusqueda.value) : "";
+    }
+
+    function coincideBusqueda(...valores) {
+        const aguja = textoBusqueda();
+        return !aguja || valores.some(valor => normalizarTexto(valor).includes(aguja));
+    }
+
+    const CATEGORIAS_MATERIAL = [
+        ["vidrio", /vidrio/],
+        ["pilas", /pila/],
+        ["aluminio", /aluminio|latas?\b/],
+        ["pet", /\bpet\b/],
+        ["aceite", /aceite/],
+        ["neumaticos", /neumatic/]
+    ];
+
+    // El selector trae materiales de la base; se traducen a las categorías del JSON importado.
+    function materialSeleccionado() {
+        if (!selectMaterial || !selectMaterial.value) return null;
+        const opcion = (selectMaterial.selectedOptions && selectMaterial.selectedOptions[0])
+            || (selectMaterial.options && selectMaterial.options[selectMaterial.selectedIndex]);
+        const nombre = opcion ? String(opcion.textContent || "").trim() : "";
+        const normalizado = normalizarTexto(nombre);
+        return {
+            nombre,
+            categorias: CATEGORIAS_MATERIAL.filter(([, patron]) => patron.test(normalizado)).map(([clave]) => clave)
+        };
+    }
+
     const contenedor = document.getElementById("mapa-publico");
     const datos = document.getElementById("datos-mapa-publico");
     const aviso = document.getElementById("mapa-aviso");
@@ -36,6 +71,9 @@
     const contenedorTarjetas = document.getElementById("tarjetas-puntos-convencionales");
     const contadorTarjetas = document.getElementById("contador-puntos-convencionales");
     const estadoTarjetas = document.getElementById("estado-tarjetas-convencionales");
+    const contadorEcovaldivia = document.getElementById("contador-puntos-ecovaldivia");
+    const selectMaterial = document.getElementById("material");
+    const entradaBusqueda = document.getElementById("buscar-punto");
     if (!contenedor || !datos) return;
 
     let puntosInteligentes = [];
@@ -115,8 +153,7 @@
         };
     }
 
-    function popupImportado(punto) {
-        const detalle = detalleImportado(punto);
+    function popupImportado(punto, detalle = detalleImportado(punto)) {
         const contenido = document.createElement("div");
         contenido.className = "mapa-popup";
         const tipo = document.createElement("span");
@@ -170,7 +207,7 @@
         if (!mapa) return;
         const ids = new Set();
         for (const punto of nuevosPuntos) {
-            if (!coordenadasValidas(punto)) continue;
+            if (!coordenadasValidas(punto) || !coincideBusqueda(punto.nombre, punto.direccion)) continue;
             const id = String(punto.punto_id);
             ids.add(id);
             const posicion = [punto.latitud, punto.longitud];
@@ -208,10 +245,14 @@
         const colores = {"Disponible": "state-disponible", "Medio": "state-medio",
             "Casi lleno": "state-casi", "Lleno": "state-lleno"};
         const porId = new Map(nuevosPuntos.map(punto => [String(punto.punto_id), punto]));
+        let visibles = 0;
         for (const tarjeta of document.querySelectorAll("article[data-punto-id]")) {
             const punto = porId.get(tarjeta.dataset.puntoId);
-            tarjeta.parentElement.hidden = !punto;
+            const coincide = Boolean(punto) && coincideBusqueda(punto.nombre, punto.direccion);
+            tarjeta.parentElement.hidden = !coincide;
             if (!punto) continue;
+            if (coincide) visibles++;
+            else continue;
             const porCodigo = new Map(punto.contenedores.map(c => [c.codigo, c]));
             for (const bloque of tarjeta.querySelectorAll("[data-contenedor-codigo]")) {
                 const c = porCodigo.get(bloque.dataset.contenedorCodigo);
@@ -244,6 +285,7 @@
                 }
             }
         }
+        if (contadorEcovaldivia) contadorEcovaldivia.textContent = String(visibles);
     }
 
     const CATEGORIAS = {
@@ -281,7 +323,8 @@
             if (!coordenadasValidas(punto)) return [];
             const categorias = categoriaPunto(punto);
             if (!categorias.length) return [];
-            return [{id, punto, categorias, posicion: [punto.latitud, punto.longitud],
+            const detalle = detalleImportado(punto);
+            return [{id, punto, detalle, categorias, posicion: [punto.latitud, punto.longitud],
                 ubicacion: `${punto.latitud},${punto.longitud}`}];
         });
     }
@@ -325,7 +368,7 @@
                 html: `<span style="background:${color}" aria-hidden="true">${icono}</span>`,
                 iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -30]
             })
-        }).bindPopup(popupImportado(punto), {maxWidth: 300});
+        }).bindPopup(popupImportado(punto, registro.detalle), {maxWidth: 300});
     }
 
     function vincularPuntosCoincidentes(marcador, miembros) {
@@ -335,11 +378,12 @@
         titulo.textContent = "Puntos en esta ubicación";
         contenido.append(titulo);
         const detalles = new Map();
-        for (const {id, punto} of miembros) {
+        for (const registro of miembros) {
+            const {id, punto} = registro;
             const detalle = document.createElement("details");
             const resumen = document.createElement("summary");
             resumen.textContent = String(punto.nombre || "Punto de reciclaje");
-            detalle.append(resumen, popupImportado(punto));
+            detalle.append(resumen, popupImportado(punto, registro.detalle));
             contenido.append(detalle);
             detalles.set(id, detalle);
             detalle.addEventListener("toggle", () => {
@@ -411,7 +455,7 @@
         + '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg>';
 
     function tarjetaConvencional(registro) {
-        const detalle = detalleImportado(registro.punto);
+        const detalle = registro.detalle || detalleImportado(registro.punto);
         const envoltorio = document.createElement("div");
         const tarjeta = document.createElement("article");
         tarjeta.className = "card h-100";
@@ -460,7 +504,14 @@
     function renderizarTarjetasConvencionales() {
         if (contadorTarjetas) contadorTarjetas.textContent = String(puntosVisibles.length);
         if (estadoTarjetas && registrosImportados.length) {
-            estadoTarjetas.textContent = `Mostrando ${puntosVisibles.length} de ${registrosImportados.length} puntos limpios.`;
+            const material = materialSeleccionado();
+            if (!puntosVisibles.length && material) {
+                estadoTarjetas.textContent = `Ningún punto limpio convencional acepta el material «${material.nombre}».`;
+            } else if (textoBusqueda() && !puntosVisibles.length) {
+                estadoTarjetas.textContent = "Ningún punto limpio convencional coincide con la búsqueda.";
+            } else {
+                estadoTarjetas.textContent = `Mostrando ${puntosVisibles.length} de ${registrosImportados.length} puntos limpios.`;
+            }
         }
         if (contenedorTarjetas) {
             contenedorTarjetas.replaceChildren(...puntosVisibles.map(tarjetaConvencional));
@@ -468,14 +519,21 @@
     }
 
     function aplicarFiltroImportado() {
-        puntosVisibles = registrosImportados.filter(registro =>
-            !filtroImportado || registro.categorias.includes(filtroImportado));
+        const material = materialSeleccionado();
+        puntosVisibles = registrosImportados.filter(registro => {
+            if (filtroImportado && !registro.categorias.includes(filtroImportado)) return false;
+            if (material && !material.categorias.some(clave => registro.categorias.includes(clave))) return false;
+            const detalle = registro.detalle || detalleImportado(registro.punto);
+            return coincideBusqueda(registro.punto.nombre, detalle.ubicacion, detalle.categoria,
+                detalle.materiales.join(" "));
+        });
         actualizarCapasConvencionales();
         renderizarTarjetasConvencionales();
         if (estadoFiltros) {
             const cantidad = puntosVisibles.length;
             const puntos = cantidad === 1 ? "1 punto convencional" : `${cantidad} puntos convencionales`;
-            estadoFiltros.textContent = filtroImportado ? `${puntos} con el material seleccionado.` : `${puntos} en el mapa.`;
+            const conFiltros = filtroImportado || material ? " con los filtros seleccionados" : "";
+            estadoFiltros.textContent = `${puntos}${conFiltros} en el mapa.`;
         }
     }
 
@@ -598,19 +656,25 @@
         estadoFiltros.textContent = "Los puntos convencionales requieren el mapa interactivo.";
     }
 
-    const url = new URL(contenedor.dataset.endpoint, window.location.href);
-    const parametros = new URLSearchParams(window.location.search);
-    const material = parametros.has("material") ? parametros.get("material")
-        : document.getElementById("material")?.value;
-    if (material) url.searchParams.set("material", material);
+    function urlDatos() {
+        const url = new URL(contenedor.dataset.endpoint, window.location.href);
+        const parametros = new URLSearchParams(window.location.search);
+        const material = parametros.get("material") || document.getElementById("material")?.value;
+        if (material) url.searchParams.set("material", material);
+        const busqueda = entradaBusqueda ? entradaBusqueda.value.trim() : "";
+        if (busqueda) url.searchParams.set("q", busqueda);
+        return url;
+    }
+
+    let ultimosPuntosInteligentes = puntosInteligentes;
 
     async function actualizar() {
         try {
-            const nuevos = await consultarJson(url);
+            const nuevos = await consultarJson(urlDatos());
             if (!Array.isArray(nuevos.puntos)) throw new Error("Respuesta pública inválida.");
             if (detenido) return;
-            actualizarTarjetas(nuevos.puntos);
-            actualizarMapaInteligente(nuevos.puntos);
+            ultimosPuntosInteligentes = nuevos.puntos;
+            aplicarPuntosInteligentes();
         } catch {
             console.debug("EcoValdivia: actualización pública no disponible; se reintentará.");
         } finally {
@@ -618,10 +682,37 @@
         }
     }
 
+    function aplicarPuntosInteligentes() {
+        actualizarTarjetas(ultimosPuntosInteligentes);
+        actualizarMapaInteligente(ultimosPuntosInteligentes);
+    }
+
+    // La búsqueda se aplica al instante sobre lo ya cargado y luego se sincroniza con el servidor.
+    let timerBusqueda;
+    function alEscribirBusqueda() {
+        aplicarFiltroImportado();
+        aplicarPuntosInteligentes();
+        const url = new URL(window.location.href);
+        const valor = entradaBusqueda ? entradaBusqueda.value.trim() : "";
+        if (valor) url.searchParams.set("q", valor);
+        else url.searchParams.delete("q");
+        window.history.replaceState(null, "", url);
+        clearTimeout(timerDatos);
+        actualizar();
+    }
+
+    if (entradaBusqueda) {
+        entradaBusqueda.addEventListener("input", () => {
+            clearTimeout(timerBusqueda);
+            timerBusqueda = setTimeout(alEscribirBusqueda, 250);
+        });
+    }
+
     timerDatos = setTimeout(actualizar, INTERVALO_ACTUALIZACION_MS);
     window.addEventListener("pagehide", () => {
         detenido = true;
         clearTimeout(timerDatos);
         clearTimeout(timerImportados);
+        clearTimeout(timerBusqueda);
     });
 })();

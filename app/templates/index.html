@@ -49,7 +49,8 @@
 
 <section class="card filter-card" aria-label="Filtrar puntos de reciclaje">
 <div class="card-body">
-<form method="get" action="{{ url_for('public.index') }}" class="public-filter">
+<form method="get" action="{{ url_for('public.index') }}" class="public-filter" role="search">
+    <div class="public-filter-field">
         <label for="material" class="form-label mb-0">Filtrar por material</label>
         <select name="material" id="material" class="form-select">
             <option value="">Todos los materiales</option>
@@ -57,6 +58,12 @@
             <option value="{{ material.id }}" {% if material.id == material_id %}selected{% endif %}>{{ material.nombre }}</option>
             {% endfor %}
         </select>
+    </div>
+    <div class="public-filter-field public-filter-search">
+        <label for="buscar-punto" class="form-label mb-0">Buscar punto de reciclaje</label>
+        <input type="search" name="q" id="buscar-punto" class="form-control" value="{{ busqueda or '' }}"
+               placeholder="Nombre o dirección: Las Ánimas, Picarte 1654…" autocomplete="off">
+    </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-success">Filtrar</button>
         <a href="{{ url_for('public.index') }}" class="btn btn-outline-secondary">Limpiar</a>
@@ -67,7 +74,7 @@
 {% if error_filtro %}
 <p class="alert alert-warning" role="alert">{{ error_filtro }}</p>
 {% elif not puntos %}
-<p class="alert alert-info" role="status">{% if material_id %}No hay puntos activos que acepten el material seleccionado.{% else %}No hay puntos de reciclaje activos disponibles.{% endif %}</p>
+<p class="alert alert-info" role="status">{% if busqueda %}No hay puntos de EcoValdivia que coincidan con «{{ busqueda }}».{% elif material_id %}No hay puntos activos que acepten el material seleccionado.{% else %}No hay puntos de reciclaje activos disponibles.{% endif %}</p>
 {% endif %}
 
 <p class="demo-note">{{ icon('escudo') }} Los puntos identificados como demostración contienen ubicaciones, horarios y estados ilustrativos; no son información oficial.</p>
@@ -111,7 +118,7 @@
 <script id="datos-mapa-publico" type="application/json">{{ puntos_mapa|tojson }}</script>
 
 <div class="col-12 col-xl-4 public-points-column">
-<div class="point-list-heading"><h2 class="h5 mb-0">Puntos de reciclaje</h2><span class="badge counter-badge" aria-label="{{ puntos|length }} resultados">{{ puntos|length }}</span></div>
+<div class="point-list-heading"><h2 class="h5 mb-0">Puntos de reciclaje</h2><span id="contador-puntos-ecovaldivia" class="badge counter-badge" aria-label="{{ puntos|length }} resultados">{{ puntos|length }}</span></div>
 <div class="point-list">
 {% for punto in puntos %}
     {# puntos_mapa sigue el mismo orden de puntos y de contenedores activos por código. #}
