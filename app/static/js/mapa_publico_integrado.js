@@ -505,10 +505,13 @@
         if (contadorTarjetas) contadorTarjetas.textContent = String(puntosVisibles.length);
         if (estadoTarjetas && registrosImportados.length) {
             const material = materialSeleccionado();
-            if (!puntosVisibles.length && material) {
+            const busqueda = textoBusqueda();
+            if (!puntosVisibles.length && busqueda) {
+                estadoTarjetas.textContent = material
+                    ? `Ningún punto limpio convencional coincide con la búsqueda y el material «${material.nombre}».`
+                    : "Ningún punto limpio convencional coincide con la búsqueda.";
+            } else if (!puntosVisibles.length && material) {
                 estadoTarjetas.textContent = `Ningún punto limpio convencional acepta el material «${material.nombre}».`;
-            } else if (textoBusqueda() && !puntosVisibles.length) {
-                estadoTarjetas.textContent = "Ningún punto limpio convencional coincide con la búsqueda.";
             } else {
                 estadoTarjetas.textContent = `Mostrando ${puntosVisibles.length} de ${registrosImportados.length} puntos limpios.`;
             }

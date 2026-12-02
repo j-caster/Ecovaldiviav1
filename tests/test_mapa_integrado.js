@@ -318,6 +318,13 @@ test("el selector de material filtra también los puntos limpios convencionales"
     assert.equal(carton.nodos["contador-puntos-convencionales"].textContent, "0");
     assert.match(carton.nodos["estado-tarjetas-convencionales"].textContent,
         /Ningún punto limpio convencional acepta el material/);
+
+    const combinado = montar({material: {valor: 3, nombre: "Vidrio"}});
+    await siguienteTurno();
+    await buscar(combinado.nodos, combinado.timers, "picarte");
+    assert.equal(combinado.nodos["contador-puntos-convencionales"].textContent, "0");
+    assert.match(combinado.nodos["estado-tarjetas-convencionales"].textContent,
+        /coincide con la búsqueda y el material «Vidrio»/);
 });
 
 test("el popup convencional muestra solo los campos esenciales ya usados por la app", async () => {
