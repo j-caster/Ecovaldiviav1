@@ -81,9 +81,9 @@ function montar({fallos = 0, puntos = registros, material = null} = {}) {
         "datos-mapa-publico": {textContent: "[]"},
         "mapa-aviso": new Nodo("p"), "estado-filtros-mapa": new Nodo("p"),
         "ubicar-mas-cercano": new Nodo("button"), "reintentar-puntos-mapa": new Nodo("button"),
-        "tarjetas-puntos-convencionales": new Nodo("div"),
-        "contador-puntos-convencionales": new Nodo("span"),
-        "estado-tarjetas-convencionales": new Nodo("p"),
+        "lista-puntos-ecovaldivia": new Nodo("div"),
+        "panel-puntos-vacio": new Nodo("div"),
+        "panel-puntos-estado": new Nodo("p"),
         "contador-puntos-ecovaldivia": new Nodo("span"),
         "buscar-punto": new Nodo("input"),
         "material": material ? {value: String(material.valor), selectedOptions: [{textContent: material.nombre}]} : null
@@ -94,8 +94,8 @@ function montar({fallos = 0, puntos = registros, material = null} = {}) {
             if (estado.errorGeolocalizacion) error(estado.errorGeolocalizacion);
             else bien({coords: estado.posicion});
         }}},
-        window: {L, location: {href: "http://localhost/", search: ""}, addEventListener() {},
-            history: {replaceState() {}}},
+        window: {L, location: {href: "http://localhost/", search: ""}, innerWidth: 1280,
+            addEventListener() {}, history: {replaceState() {}}},
         document: {
             getElementById: id => nodos[id], createElement: tag => new Nodo(tag),
             querySelectorAll: selector => selector === "[data-filtro-mapa]" ? Object.values(filtros) : []
@@ -231,16 +231,18 @@ test("la geolocalización usa el filtro activo y abre únicamente el registro m�
     assert.equal(boton.disabled, false);
 });
 
-test("las tarjetas convencionales replican el formato de las tarjetas de la app", async () => {
+test("las fichas convencionales replican el formato de las tarjetas de la app y parten ocultas", async () => {
     const {nodos} = montar();
     await siguienteTurno();
-    const contenedor = nodos["tarjetas-puntos-convencionales"];
-    assert.equal(contenedor.children.length, 181);
-    assert.equal(nodos["contador-puntos-convencionales"].textContent, "181");
-    assert.match(nodos["estado-tarjetas-convencionales"].textContent, /Mostrando 181 de 181/);
+    const lista = nodos["lista-puntos-ecovaldivia"];
+    assert.equal(lista.children.length, 181);
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "0");
+    assert.equal(nodos["panel-puntos-vacio"].hidden, false);
+    assert.equal(nodos["panel-puntos-estado"].hidden, true);
 
-    const primera = contenedor.children[0];
+    const primera = lista.children[0];
     assert.equal(primera.tag, "div");
+    assert.equal(primera.hidden, true);
     const tarjeta = primera.children[0];
     assert.equal(tarjeta.tag, "article");
     assert.equal(tarjeta.className, "card h-100");
@@ -257,18 +259,27 @@ test("las tarjetas convencionales replican el formato de las tarjetas de la app"
     assert.equal(categoria.textContent, `Categoría: ${registros[0].categoria.replace(" (61)", "")}`);
 });
 
-test("las tarjetas convencionales respetan los filtros de material del mapa", async () => {
-    const {filtros, nodos} = montar();
+test("al seleccionar un punto en el mapa se muestra solo su ficha", async () => {
+    const {capas, nodos} = montar();
     await siguienteTurno();
-    const contenedor = nodos["tarjetas-puntos-convencionales"];
+    const lista = nodos["lista-puntos-ecovaldivia"];
+    const marcador = [...capas].find(capa => capa.opciones.icon.className === "punto-importado-icono");
+    marcador.eventos.click();
+    const visibles = lista.children.filter(nodo => !nodo.hidden);
+    assert.equal(visibles.length, 1);
+    assert.equal(visibles[0].children[0].children[0].children[0].textContent, marcador.opciones.title);
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "1");
+    assert.equal(nodos["panel-puntos-vacio"].hidden, true);
+});
+
+test("los filtros de categoría del mapa siguen filtrando los marcadores convencionales", async () => {
+    const {filtros, nodos, capas} = montar();
+    await siguienteTurno();
     filtros.vidrio.click();
-    assert.equal(contenedor.children.length, 51);
-    assert.equal(nodos["contador-puntos-convencionales"].textContent, "51");
-    const titulos = contenedor.children.map(nodo => nodo.children[0].children[0].children[0].textContent).sort();
-    assert.deepEqual(titulos, nombresPorMaterial("vidrio"));
+    assert.equal(representados(capas), 51);
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "0");
     filtros.vidrio.click();
-    assert.equal(contenedor.children.length, 181);
-    assert.equal(nodos["contador-puntos-convencionales"].textContent, "181");
+    assert.equal(representados(capas), 181);
 });
 
 function normalizar(valor) {
@@ -288,43 +299,48 @@ async function buscar(nodos, timers, texto) {
 test("la búsqueda filtra los puntos limpios por nombre o dirección sin tildes", async () => {
     const {nodos, capas, timers} = montar();
     await siguienteTurno();
-    const contenedor = nodos["tarjetas-puntos-convencionales"];
+    const lista = nodos["lista-puntos-ecovaldivia"];
+    const visibles = () => lista.children.filter(nodo => !nodo.hidden);
     const esperados = registros.filter(registro =>
         normalizar(`${registro.nombre} ${registro.categoria} ${registro.descripcion}`).includes("picarte"));
     assert.ok(esperados.length > 0);
 
     await buscar(nodos, timers, "picarte");
-    assert.equal(contenedor.children.length, esperados.length);
+    assert.equal(visibles().length, esperados.length);
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, String(esperados.length));
+    assert.match(nodos["panel-puntos-estado"].textContent, /puntos coinciden con «picarte»/);
     assert.equal(representados(capas), esperados.length);
-    const titulos = contenedor.children.map(nodo => nodo.children[0].children[0].children[0].textContent).sort();
+    const titulos = visibles().map(nodo => nodo.children[0].children[0].children[0].textContent).sort();
     assert.deepEqual(titulos, esperados.map(registro => registro.nombre).sort());
 
     await buscar(nodos, timers, "neumaticos");
-    assert.equal(contenedor.children.length, 1);
+    assert.equal(visibles().length, 1);
 
     await buscar(nodos, timers, "");
-    assert.equal(contenedor.children.length, 181);
+    assert.equal(visibles().length, 0);
+    assert.equal(nodos["panel-puntos-vacio"].hidden, false);
+    assert.equal(nodos["panel-puntos-estado"].hidden, true);
 });
 
-test("el selector de material filtra también los puntos limpios convencionales", async () => {
+test("el selector de material filtra también las fichas de los puntos limpios", async () => {
     const vidrio = montar({material: {valor: 3, nombre: "Vidrio"}});
     await siguienteTurno();
-    assert.equal(vidrio.nodos["contador-puntos-convencionales"].textContent, "51");
-    assert.match(vidrio.nodos["estado-tarjetas-convencionales"].textContent, /Mostrando 51 de 181/);
+    assert.equal(vidrio.nodos["lista-puntos-ecovaldivia"].children.filter(nodo => !nodo.hidden).length, 51);
+    assert.equal(vidrio.nodos["contador-puntos-ecovaldivia"].textContent, "51");
+    assert.match(vidrio.nodos["panel-puntos-estado"].textContent, /51 puntos coinciden con el material «Vidrio»/);
     assert.equal(representados(vidrio.capas), 51);
 
     const carton = montar({material: {valor: 2, nombre: "Cartón"}});
     await siguienteTurno();
-    assert.equal(carton.nodos["contador-puntos-convencionales"].textContent, "0");
-    assert.match(carton.nodos["estado-tarjetas-convencionales"].textContent,
-        /Ningún punto limpio convencional acepta el material/);
+    assert.equal(carton.nodos["lista-puntos-ecovaldivia"].children.filter(nodo => !nodo.hidden).length, 0);
+    assert.match(carton.nodos["panel-puntos-estado"].textContent, /Ningún punto coincide con el material «Cartón»/);
 
     const combinado = montar({material: {valor: 3, nombre: "Vidrio"}});
     await siguienteTurno();
     await buscar(combinado.nodos, combinado.timers, "picarte");
-    assert.equal(combinado.nodos["contador-puntos-convencionales"].textContent, "0");
-    assert.match(combinado.nodos["estado-tarjetas-convencionales"].textContent,
-        /coincide con la búsqueda y el material «Vidrio»/);
+    assert.equal(combinado.nodos["lista-puntos-ecovaldivia"].children.filter(nodo => !nodo.hidden).length, 0);
+    assert.match(combinado.nodos["panel-puntos-estado"].textContent,
+        /Ningún punto coincide con «picarte» y el material «Vidrio»/);
 });
 
 test("el popup convencional muestra solo los campos esenciales ya usados por la app", async () => {

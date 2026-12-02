@@ -117,13 +117,18 @@
 </div>
 <script id="datos-mapa-publico" type="application/json">{{ puntos_mapa|tojson }}</script>
 
-<div class="col-12 col-xl-4 public-points-column">
+<aside class="col-12 col-xl-4 public-points-column" aria-label="Fichas de puntos de reciclaje">
 <div class="point-list-heading"><h2 class="h5 mb-0">Puntos de reciclaje</h2><span id="contador-puntos-ecovaldivia" class="badge counter-badge" aria-label="{{ puntos|length }} resultados">{{ puntos|length }}</span></div>
-<div class="point-list">
+<p id="panel-puntos-estado" class="small text-secondary panel-status" role="status" hidden></p>
+<div id="panel-puntos-vacio" class="panel-hint">
+    <p class="mb-1">Selecciona un punto en el mapa para ver su ficha.</p>
+    <p class="small text-secondary mb-0">También puedes buscar por nombre o dirección, o filtrar por material.</p>
+</div>
+<div id="lista-puntos-ecovaldivia" class="point-list">
 {% for punto in puntos %}
     {# puntos_mapa sigue el mismo orden de puntos y de contenedores activos por código. #}
     {% set datos_punto = puntos_mapa[loop.index0] %}
-    <div>
+    <div hidden>
         <article class="card h-100" data-punto-id="{{ punto.id }}">
             <div class="card-body">
                 <h2 class="h4 card-title">{{ punto.nombre }}</h2>
@@ -165,17 +170,8 @@
     </div>
 {% endfor %}
 </div>
-</div></div>
-
-<section class="conventional-points" aria-labelledby="puntos-limpios-titulo">
-    <div class="point-list-heading">
-        <h2 id="puntos-limpios-titulo" class="h5 mb-0">Puntos limpios convencionales</h2>
-        <span id="contador-puntos-convencionales" class="badge counter-badge" aria-label="Puntos limpios convencionales mostrados">0</span>
-    </div>
-    <p id="estado-tarjetas-convencionales" class="small text-secondary" role="status">Cargando puntos limpios convencionales…</p>
-    <div id="tarjetas-puntos-convencionales" class="point-list conventional-grid"></div>
-    <noscript><p>Activa JavaScript para ver las tarjetas de los puntos limpios convencionales.</p></noscript>
-</section>
+<noscript><p class="small text-secondary">Activa JavaScript para consultar la ficha de cada punto.</p></noscript>
+</aside></div>
 
 <section id="aprendamos" class="learn-section" aria-labelledby="aprendamos-titulo">
     <header class="section-heading">

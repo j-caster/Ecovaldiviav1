@@ -183,20 +183,23 @@
     color: var(--eco-moss);
 }
 
-/* Tarjetas de puntos limpios convencionales: mismo formato que las de EcoValdivia */
-.conventional-points {
-    margin-top: 1.75rem;
+/* Panel de fichas: solo el punto seleccionado o los resultados de la búsqueda */
+.panel-hint {
+    padding: 1rem 1.1rem;
+    border: 1px dashed var(--eco-border);
+    border-radius: var(--eco-radius-sm);
+    background: var(--eco-muted);
+    color: var(--eco-text);
 }
-.conventional-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-}
-.conventional-grid .card-body {
-    display: flex;
-    flex-direction: column;
-}
-.conventional-grid .material-badge {
-    padding: .35rem .6rem;
-    font-size: .75rem;
+.panel-status { min-height: 1.3rem; margin-bottom: .6rem; }
+#lista-puntos-ecovaldivia .card { cursor: pointer; }
+
+@media (min-width: 1200px) {
+    #lista-puntos-ecovaldivia {
+        max-height: calc(100vh - 12rem);
+        overflow-y: auto;
+        padding-right: .3rem;
+    }
 }
 
 .mapa-puntos-coincidentes details {

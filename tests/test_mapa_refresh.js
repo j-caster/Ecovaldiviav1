@@ -19,7 +19,7 @@ function montar({leaflet = true} = {}) {
     const campos = {estado: new Nodo(), porcentaje: new Nodo(), fecha: new Nodo()};
     const bloque = {dataset: {contenedorCodigo: "C1"}, hidden: false,
         querySelector: selector => campos[selector.match(/"(.*?)"/)[1]]};
-    const tarjeta = {dataset: {puntoId: "1"}, parentElement: {hidden: false},
+    const tarjeta = {dataset: {puntoId: "1"}, parentElement: {hidden: false, addEventListener() {}},
         querySelectorAll: () => [bloque]};
     const nodos = {
         "mapa-publico": {dataset: {endpoint: "/public/datos"}},
@@ -48,6 +48,7 @@ function montar({leaflet = true} = {}) {
             const marcador = {
                 posicion, movimientos: 0, popup,
                 addTo() { return this; },
+                on() { return this; },
                 bindPopup(p) { popup.setContent(p); return this; },
                 getPopup() { return popup; },
                 setLatLng(posicion) {
