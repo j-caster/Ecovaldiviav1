@@ -31,9 +31,22 @@ Aplicación web para consultar puntos de reciclaje en Valdivia y gestionar el es
 
 El vaciado no inventa una medición física ni borra historial: deja el contenedor en `Vaciado pendiente de lectura`, con porcentaje sin dato, hasta recibir nueva telemetría. El cierre de alertas queda descrito en el evento VACIADO. AUTO/MANUAL y compuerta se muestran como telemetría; no hay comandos remotos.
 
+## Aporte frontend EcoTech (V4.8 candidata)
+
+- Cinco vistas públicas: Inicio, Mapa, Aprende, Impacto y Nosotros. Identidad visual e ilustraciones WebP locales con ejemplos de envases en Chile; las marcas son referencias educativas, no certificaciones de reciclabilidad.
+- Filtros por tipo de punto, material y búsqueda; buscador de residuos por diccionario local y enlaces para compartir ubicaciones de puntos.
+- Asistente de destinos: distancia aproximada en línea recta, ubicación solicitada al pulsar el control y sin almacenamiento persistente por la aplicación. Las indicaciones por calles se abren voluntariamente en un proveedor externo.
+- Reportes ciudadanos convencionales e inteligentes, avisos en vivo y notificación sonora opcional para operadores.
+- EcoValdivia Arcade: seis residuos, cuatro contenedores, tres vidas y puntuación local. Catálogo de biodiversidad y carrusel con créditos fotográficos. Flujo educativo de sensores a aplicación, con simulación independiente de los datos reales.
+- Páginas HTML 403, 404 y 500 sin detalle interno. Se conserva el tratamiento existente de peticiones de API y del error CSRF.
+
+**Validación pendiente antes de integrar:** repetir las pruebas Python y JavaScript en la rama real, probar desde móvil, confirmar carga y permisos de fotografías (algunas externas), comprobar categorías de materiales y revisar georreferenciación con el equipo. Los 181 registros e identificadores no se alteran en esta actualización. Los recorridos Pudú requieren confirmación oficial; la auditoría integral de seguridad se realizará con el proyecto integrado.
+
+Para la copia local de desarrollo, desde la raíz de la rama, ejecutar `python iniciar_v4_local.py` (con el entorno virtual correspondiente). No sustituye las instrucciones de despliegue del equipo. Ejecutar la suite completa con `python -m unittest discover -s tests -v` y `node --test tests/test_*.js`. No publicar bases locales, claves ni contraseñas.
+
 ## Tecnologías y arquitectura
 
-Python 3, Flask, Flask-SQLAlchemy/SQLAlchemy, SQLite, Flask-Login, Werkzeug, cryptography, HTML, Jinja2, CSS, JavaScript y Bootstrap 5.3.3. Leaflet 1.9.4 y OpenStreetMap no requieren API key. Bootstrap y Leaflet se cargan por CDN y el mapa usa teselas externas: su presentación completa requiere Internet.
+Python 3, Flask, Flask-SQLAlchemy/SQLAlchemy, SQLite, Flask-Login, Werkzeug, cryptography, HTML, Jinja2, CSS, JavaScript y Bootstrap 5.3.3. Leaflet 1.9.4 y OpenStreetMap no requieren API key. Bootstrap, Leaflet y las fuentes se sirven localmente desde `app/static/vendor/`. Las teselas del mapa y algunas fotografías de biodiversidad son externas y requieren Internet.
 
 ```text
 Arduino UNO R4 WiFi
@@ -174,7 +187,7 @@ $env:ECOV_UDP_HOST = "0.0.0.0"
 $env:ECOV_UDP_PORT = "4211"
 $env:ECOV_UDP_DEVICE_ID = "DEMO-IOT-01"
 $env:ECOV_UDP_HMAC_KEY_HEX = "<CLAVE_HMAC_LOCAL_DE_64_HEX>"
-$env:ECOV_UDP_AEAD_KEY_HEX = "<CLAVE_AEAD_LOCAL_DE_64_HEX"
+$env:ECOV_UDP_AEAD_KEY_HEX = "<CLAVE_AEAD_LOCAL_DE_64_HEX>"
 .\.venv\Scripts\python.exe udp_worker.py
 ```
 
@@ -277,7 +290,7 @@ Notas de operación:
 
 Contraseñas con hash, formularios POST con CSRF, autorización de roles, cookies HttpOnly/SameSite y validación de mediciones están implementados. El JSON público excluye IP, BOOT, SEQ, usuarios y claves. `.gitignore` excluye `.env`, `.venv/`, cachés Python, `instance/`, bases `.db`, `secrets*`, `serviceAccountKey.json` y `legacy_reference/`.
 
-En desarrollo local se sigue usando el servidor de Flask sobre HTTP. No hay limitación de intentos de login ni protección específica de tasa UDP. Para producción existe `render.yaml`: instala las dependencias, arranca con Gunicorn detrás del proxy de Render (que entrega HTTPS automático), usa una `SECRET_KEY` estable y activa `SESSION_COOKIE_SECURE=1` para que la cookie de sesión viaje solo por conexiones cifradas. Ver «Despliegue en Render».
+En desarrollo local se sigue usando el servidor de Flask sobre HTTP. El proyecto contempla bloqueo temporal de inicio de sesión tras cinco intentos fallidos; revisar la protección específica de tasa UDP con el equipo. Para producción existe `render.yaml`: instala las dependencias, arranca con Gunicorn detrás del proxy de Render (que entrega HTTPS automático), usa una `SECRET_KEY` estable y activa `SESSION_COOKIE_SECURE=1` para que la cookie de sesión viaje solo por conexiones cifradas. Ver «Despliegue en Render».
 
 El anti-replay no guarda una lista de BOOT retirados: un paquete autenticado de un BOOT anterior puede volver a tratarse como reinicio; la unicidad histórica solo cubre mediciones persistidas. Una simulación sobre el dispositivo real también altera BOOT/SEQ y su confirmación: evitar mezclar simulaciones y telemetría real durante operación. No hay soporte en esta entrega para múltiples workers concurrentes por dispositivo.
 

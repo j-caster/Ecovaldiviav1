@@ -1,0 +1,324 @@
+/* EcoTech: frontend independiente */
+:root{--eco-primary-rgb:49,112,78;--eco-forest:#102e24;--eco-forest-soft:#1c4937;--eco-moss:#31704e;--eco-leaf:#77b786;--eco-lime:#d8ed93;--eco-lime-soft:#edf5d8;--eco-background:#f5f6ef;--eco-surface:#fffefa;--eco-surface-alt:#e8eee3;--eco-muted:#e3e9e0;--eco-text:#142b21;--eco-gray:#52655a;--eco-border:#193f2724;--eco-font-display:'DM Sans','Segoe UI',sans-serif;--eco-font-body:'DM Sans','Segoe UI',sans-serif;--eco-radius:22px;--eco-shadow:0 18px 48px -28px #173a3570}
+body.ecovaldvia-bg{background:var(--eco-background);color:var(--eco-text)}body.ecovaldvia-bg::before,body.ecovaldvia-bg::after{display:none}.site-header{background:#102e24;box-shadow:none}.site-nav .brand{letter-spacing:-.035em;font-weight:750}.site-nav .nav-link{padding:.65rem .6rem}.site-nav .navbar-toggler{min-height:44px;min-width:48px}
+.eco-v2 .app-main{max-width:1440px}.eco-v2 .hero-ecovaldivia{min-height:clamp(390px,48vw,540px);border-radius:24px;background-image:linear-gradient(90deg,#09261ef0,#09261ebd 40%,#0b302640),url('../img/valdivia-fondo.png');background-size:cover;background-position:center;box-shadow:none;margin-bottom:2rem}.eco-v2 .hero-inner{display:block;padding:clamp(2rem,5vw,5rem);max-width:none}.eco-v2 .hero-copy{max-width:740px}.eco-v2 .hero-ecovaldivia h1{font-size:clamp(2.5rem,6vw,5.6rem);letter-spacing:-.065em;line-height:1.02;max-width:13ch;margin-bottom:1rem}.eco-v2 .hero-text{font-size:clamp(1rem,1.5vw,1.2rem);max-width:42ch;line-height:1.6}.eco-v2 .hero-lead{font-size:1rem;font-weight:650}.eco-v2 .hero-wave,.eco-v2 .hero-sticker{display:none}.eco-v2 .hero-actions .btn{min-height:48px}.eco-v2 .hero-actions{margin-bottom:0}.eco-v2 .hero-benefits{margin-top:1rem}
+.eco-section{margin:clamp(2.4rem,5vw,5rem) 0;scroll-margin-top:7rem}.eco-section h2,.eco-v2 .section-heading h2{font-size:clamp(1.8rem,4vw,3.2rem);line-height:1.08;letter-spacing:-.045em;font-weight:750}.eco-kicker{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--eco-moss);font-weight:750;margin-bottom:.65rem}.eco-intro{max-width:60ch;color:var(--eco-gray);line-height:1.6}.eco-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:1rem}
+#buscar-puntos,#lista-puntos,#mapa-titulo{scroll-margin-top:7rem}.eco-v2 .material-strip{display:none}.eco-v2 .filter-card,.eco-v2 .map-card,.eco-v2 .point-list .card{box-shadow:none}.eco-v2 .mapa-publico{height:clamp(330px,43vw,580px)}.eco-v2 .point-list .card-title{font-size:1.25rem;letter-spacing:-.025em}.eco-v2 .point-list .card:hover{transform:none}.eco-v2 .point-list .container-update{font-size:.8rem}.eco-v2 .point-list .schedule-list{font-size:.85rem}.eco-v2 .point-list details summary{min-height:44px;padding:.65rem 0;font-weight:650;cursor:pointer}.eco-v2 .point-list .btn,.eco-map-tools .btn{min-height:44px}.eco-map-tools,.eco-point-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}.eco-point-actions>*{flex:1 1 110px}.eco-map-legend{display:flex;flex-wrap:wrap;gap:.7rem;font-size:.8rem;margin:.75rem 0 0;color:var(--eco-gray)}.eco-map-legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.25rem;background:var(--dot)}.eco-pin{background:transparent!important;border:0!important}.eco-pin span{display:block;width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--pin);border:3px solid white;box-shadow:0 2px 7px #0007}.eco-point-highlight{outline:3px solid var(--eco-moss);outline-offset:3px}
+.eco-v2 .steps-grid .step-card{background:#e9f0df;border:0;box-shadow:none}.eco-v2 .step-card:nth-child(2){background:#e0eee9}.eco-v2 .step-card:nth-child(3){background:#f0e7d7}.eco-v2 .step-card .step-icon{height:85px;width:85px;background:#fff9;border-radius:26px}.eco-v2 .step-card .step-icon svg{width:44px;height:44px}.eco-guide{border:1px solid var(--eco-border);border-radius:18px;background:#fffefa;margin-top:1rem;padding:1rem}.eco-guide>summary{cursor:pointer;font-weight:750;font-size:1.1rem;padding:.4rem;min-height:44px}.eco-guide[open]>summary{margin-bottom:1rem}
+.eco-quiz{background:#102e24;color:#fff;border-radius:28px;padding:clamp(1.25rem,4vw,3rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2rem;align-items:center}.eco-quiz .eco-kicker{color:#d8ed93}.eco-quiz .eco-intro{color:#dbe9de}.eco-quiz-card{border-radius:22px;background:#fffefa;color:#142b21;padding:clamp(1rem,3vw,2rem);text-align:center;min-width:0}.eco-quiz-card h3{font-weight:750;font-size:1.45rem}.eco-quiz-card .btn{min-height:48px}.eco-quiz-progress{height:7px;background:#dce7d9;border-radius:10px;overflow:hidden;margin:.5rem 0 1rem}.eco-quiz-progress span{display:block;height:100%;width:0;background:#31704e;transition:width .2s}
+.eco-editorial-card{border-radius:22px;overflow:hidden;background:#fffefa;border:1px solid var(--eco-border);min-width:0;display:flex;flex-direction:column}.eco-editorial-card img{width:100%;height:170px;object-fit:cover;background:#dce9dc}.eco-editorial-body{padding:1.2rem;flex:1}.eco-editorial-body h3{font-size:1.3rem;letter-spacing:-.025em;font-weight:750}.eco-editorial-body details summary{cursor:pointer;font-weight:650;min-height:44px;padding:.65rem 0}.eco-editorial-body li{margin:.4rem 0}.eco-impact{padding:clamp(1rem,3vw,2.5rem);background:#e4eee0;border-radius:28px}.eco-impact a{display:inline-block;min-height:44px;padding:.6rem 0;font-weight:650}.eco-disclaimer{font-size:.82rem;color:#52655a;margin:1rem 0 0}
+#modal-aviso .form-check{padding:.8rem;margin:.4rem 0;border:1px solid var(--eco-border);border-radius:12px;display:flex;gap:.6rem;align-items:center}#modal-aviso .form-check-input{margin:0;float:none;flex-shrink:0}#modal-aviso .form-check-label{flex:1;cursor:pointer}#modal-aviso .btn{min-height:44px}.eco-thanks{padding:0;overflow:hidden;border-radius:24px}.eco-thanks img{width:100%;height:170px;object-fit:cover}.eco-thanks .modal-body{padding:1.5rem;text-align:center}.eco-thanks .btn{min-height:44px}.eco-thanks h2{font-size:1.7rem;letter-spacing:-.035em}.eco-thanks .eco-kicker{margin:.5rem 0}.eco-thanks .eco-disclaimer{text-align:left}
+.eco-operator .page-heading{background:#102e24;color:white;border-radius:26px;padding:clamp(1.2rem,3vw,2.5rem)}.eco-operator .page-heading p{color:#dce9df}.eco-operator .page-heading h1{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.045em}.eco-operator .page-heading .btn-success{background:#d8ed93;color:#102e24;border-color:#d8ed93}.eco-operator .page-heading .btn-outline-success{color:white;border-color:#ffffff99}.eco-operator .metric-card{box-shadow:none;border-radius:20px;background:#e8f0e3}.eco-operator .metric-card .metric-value{font-size:clamp(1.7rem,4vw,3.2rem);letter-spacing:-.05em}.eco-operator .metric-card .metric-note{font-size:.8rem;line-height:1.45}.eco-operator .table-card{box-shadow:none;overflow:hidden}.eco-operator #panel-operacional h2{font-size:1.9rem;letter-spacing:-.04em}.eco-operator .table-responsive{overscroll-behavior-x:contain}.eco-operator .eco-table-hint{display:none}.eco-operator .alert-summary{border-radius:16px}.eco-operator .card{box-shadow:none}
+.eco-v2 :focus-visible,.eco-operator :focus-visible{outline:3px solid #31704e;outline-offset:3px}.eco-v2 .hero-ecovaldivia :focus-visible,.site-header :focus-visible,.eco-operator .page-heading :focus-visible{outline-color:#d8ed93}.eco-reveal{transition:transform .55s ease,opacity .55s ease}.eco-reveal.eco-wait{opacity:.25;transform:translateY(14px)}.eco-reveal:focus-within{opacity:1;transform:none}
+@media(max-width:991.98px){.eco-v2 .hero-ecovaldivia{min-height:350px}.eco-v2 .hero-inner{padding:2.5rem 1.6rem}.eco-v2 .hero-benefits{display:none}.eco-quiz{grid-template-columns:1fr}.site-nav .nav-link{min-height:44px;display:flex;align-items:center}.eco-operator .eco-table-hint{display:block;font-size:.85rem;color:var(--eco-gray)}}
+@media(max-width:575.98px){.eco-v2 .app-main{padding-left:12px;padding-right:12px}.eco-v2 .hero-ecovaldivia{min-height:0;border-radius:20px;background-position:60% center}.eco-v2 .hero-inner{padding:2rem 1.15rem}.eco-v2 .hero-ecovaldivia h1{font-size:clamp(2.45rem,11vw,3.5rem)}.eco-v2 .hero-actions .btn{width:100%}.eco-v2 .mapa-publico{height:clamp(250px,44svh,350px)}.eco-v2 .map-card .card-body{padding:.8rem}.eco-map-tools>*{flex:1 1 105px}.eco-operator .metric-card .card-body{padding:.9rem}.eco-operator .page-heading .btn{width:100%}.eco-v2 .public-filter .filter-actions{display:grid;grid-template-columns:2fr 1fr}.eco-v2 .point-list .card-body{padding:1rem}#modal-aviso .modal-footer{padding-bottom:max(.75rem,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.eco-reveal.eco-wait{opacity:1;transform:none}}
+
+/* Vistas EcoTech: inicio compacto y navegacion independiente */
+.eco-view[hidden]{display:none!important}.eco-view{min-width:0;outline:none}.eco-view:focus-visible{outline:2px solid var(--eco-moss);outline-offset:4px}.eco-view .eco-section{margin:1.8rem 0}.eco-view .eco-section.eco-wait{opacity:1;transform:none}.eco-v2 .hero-ecovaldivia{min-height:clamp(300px,36vw,430px);margin-bottom:1.25rem}.eco-v2 .hero-inner{padding:clamp(1.5rem,4vw,3.5rem)}.eco-v2 .hero-ecovaldivia h1{font-size:clamp(2.3rem,5vw,4.4rem)}.eco-v2 .hero-benefits{display:none}.eco-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.25rem 0}.eco-shortcut{display:flex;align-items:center;gap:1rem;padding:1.1rem;border-radius:18px;background:#e4ede1;color:var(--eco-forest);text-decoration:none;min-width:0}.eco-shortcut:nth-child(2){background:#eeecd2}.eco-shortcut span{font-size:1.7rem}.eco-shortcut strong,.eco-shortcut small{display:block}.eco-shortcut small{color:var(--eco-gray);margin-top:.3rem}.eco-home-impact{display:grid;grid-template-columns:minmax(100px,240px) 1fr;align-items:center;gap:1.25rem;background:#fffefa;border:1px solid var(--eco-border);border-radius:20px;padding:1rem;margin:1.25rem 0;color:var(--eco-forest);text-decoration:none}.eco-home-impact img{width:100%;height:auto;border-radius:12px}.eco-home-impact h2{font-size:clamp(1.3rem,3vw,2rem);margin:.25rem 0}.eco-home-impact p:last-child{margin:0;color:var(--eco-gray)}.site-nav [data-eco-nav][aria-current=page]{color:var(--eco-lime);font-weight:750}.eco-shortcut:focus-visible,.eco-home-impact:focus-visible{outline:3px solid var(--eco-moss);outline-offset:3px}.eco-view[data-eco-view=mapa] .map-card{top:6rem}.eco-view[data-eco-view=mapa] .mapa-publico{height:clamp(350px,58vh,650px)}
+@media(max-width:575.98px){.eco-home-links{grid-template-columns:1fr;gap:.6rem}.eco-home-impact{grid-template-columns:100px 1fr;gap:.75rem;padding:.75rem}.eco-v2 .hero-ecovaldivia{min-height:0}.eco-view[data-eco-view=mapa] .mapa-publico{height:350px}}
+
+/* EcoTech V3: fotografías reales, navegación compacta y materiales con volumen */
+body.eco-v2 .site-header{position:sticky;top:0;background:var(--eco-background);padding:12px 12px 0;box-shadow:none}
+body.eco-v2 .site-header::after{display:none}
+body.eco-v2 .site-nav{max-width:1392px;margin:auto;background:#102e24;border-radius:16px;padding:.65rem 1.25rem;min-height:64px}
+body.eco-v2 .app-main{max-width:1416px;padding-top:12px!important}
+.eco-v2 .hero-ecovaldivia{display:flex;flex-direction:column;align-items:stretch;min-height:0!important;margin-inline:0;margin-bottom:1.35rem;background:#102e24;background-image:none!important;border-radius:22px;overflow:hidden}
+.eco-v2 .hero-ecovaldivia::after{display:none}
+.eco-hero-photo{display:block;width:100%;height:clamp(180px,27vw,365px);object-fit:cover;object-position:center 58%}
+.eco-v2 .hero-inner{width:100%;max-width:none;display:block;padding:clamp(1.2rem,3vw,2.5rem);background:#102e24}
+.eco-v2 .hero-copy{max-width:100%}
+.eco-v2 .hero-ecovaldivia h1{max-width:25ch;font-size:clamp(2rem,4vw,3.7rem);letter-spacing:-.055em;margin-bottom:.6rem;line-height:1.07}
+.eco-v2 .hero-text{max-width:66ch;margin-bottom:1.05rem;font-size:1rem}
+.eco-v2 .hero-lead{display:none}
+.eco-v2 .hero-actions{margin:0;gap:.6rem}
+.eco-v2 .hero-benefits{display:none}
+
+.eco-home-impact{padding:0;overflow:hidden;grid-template-columns:minmax(160px,34%) 1fr;gap:0;min-height:160px}
+.eco-home-impact img{width:100%;height:100%;min-height:160px;max-height:230px;object-fit:cover;object-position:63% 50%;border-radius:0}
+.eco-home-impact>div{padding:1.2rem 1.5rem}
+.eco-home-impact:hover{box-shadow:var(--eco-shadow);color:var(--eco-forest)}
+.eco-impact .eco-editorial-card img{height:clamp(180px,20vw,260px);object-fit:cover}
+.eco-thanks img{height:clamp(150px,28vh,260px);object-fit:cover}
+.eco-photo-credits{font-size:.8rem;line-height:1.55;color:#e0e9df;width:100%;margin:.75rem 0}
+.eco-photo-credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+.eco-photo-credits a{color:#d8ed93}.eco-photo-credits ul{padding-left:1.15rem}
+@media(max-width:575.98px){body.eco-v2 .site-header{padding:8px 12px 0}body.eco-v2 .site-nav{padding:.5rem .85rem;min-height:58px}.eco-v2 .hero-ecovaldivia h1{font-size:clamp(1.85rem,7.5vw,2.55rem)}.eco-v2 .hero-inner{padding:1.2rem}.eco-hero-photo{height:190px}.eco-home-impact{grid-template-columns:110px 1fr;min-height:138px}.eco-home-impact img{min-height:138px;max-height:none}.eco-home-impact>div{padding:.75rem}.eco-home-impact h2{font-size:1.25rem}.eco-home-impact p:last-child{font-size:.85rem}}
+
+.eco-v2 [hidden],.eco-quiz-card [hidden]{display:none!important}
+.eco-v2 .hero-ecovaldivia{margin-inline:0}
+.eco-v2 .mapa-publico{max-width:100%}
+.eco-v2 .public-layout .map-card{position:static}
+.eco-v2 .mapa-controles{min-width:0}
+.eco-v2 .mapa-filtros{flex-wrap:wrap}
+/* V4.2 - Desplazamiento del formulario de reportes */
+
+#modal-aviso #form-aviso {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#modal-aviso .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+#modal-aviso .modal-header,
+#modal-aviso .modal-footer {
+    flex-shrink: 0;
+}
+
+/* V4.2.2 - Avisos de conexión y recuperación de formularios */
+.eco-avisos-live [data-live-status] {
+    display: block;
+    padding: .6rem .85rem;
+    border: 1px solid #b7cdbb;
+    border-radius: .65rem;
+    background: #edf5e9;
+    color: #17442e;
+    font-size: .92rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.eco-avisos-live [data-live-state="connecting"] {
+    background: #f0f3ef;
+    color: #34483b;
+    border-color: #c8d1c8;
+}
+.eco-avisos-live [data-live-state="offline"],
+.eco-avisos-live [data-live-state="session"] {
+    background: #fff3cd;
+    color: #664d03;
+    border-color: #b78b23;
+}
+.eco-avisos-live [data-live-state="offline"]::before,
+.eco-avisos-live [data-live-state="session"]::before {
+    content: "! ";
+    font-weight: 800;
+}
+.eco-avisos-live [data-live-relogin]:not([hidden]) { margin-top: .5rem; }
+.eco-security-error { max-width: 650px; }
+.eco-security-symbol {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+/* V4.3 - Filtro por tipo de punto, adaptable a pantallas pequeñas */
+.eco-v2 .public-filter.eco-filtro-integrado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    gap: .75rem;
+    align-items: end;
+}
+.eco-v2 .eco-filtro-integrado .public-filter-field { min-width: 0; }
+.eco-v2 .eco-filtro-integrado .form-select,
+.eco-v2 .eco-filtro-integrado .form-control { min-height: 44px; }
+@media (max-width: 991.98px) {
+    .eco-v2 .public-filter.eco-filtro-integrado { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .eco-v2 .public-filter.eco-filtro-integrado { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* V4.4 - Buscador de residuos y enlaces de puntos */
+.eco-v2 .eco-residuo-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: .65rem;
+    border-top: 1px solid var(--eco-border);
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+.eco-residuo-field { min-width: 0; }
+.eco-residuo-form .form-control, .eco-residuo-form .btn { min-height: 44px; }
+.eco-residuo-form p { grid-column: 1 / -1; }
+.eco-residuo-form #eco-residuo-estado:empty { display: none; }
+.eco-share-point { display: block; margin-top: .5rem; min-height: 44px; white-space: normal; }
+@media (max-width: 575.98px) {
+    .eco-v2 .eco-residuo-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* V4.5 - Asistente privado de rutas */
+.eco-ruta { background: var(--eco-surface-alt); border: 1px solid var(--eco-border); border-radius: 16px; padding: 1rem; margin: .75rem 0; }
+.eco-ruta h3 { scroll-margin-top: 7rem; }
+.eco-ruta-controles { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-bottom: .75rem; }
+.eco-ruta-controles label { flex: 1 1 130px; min-width: 0; font-weight: 650; font-size: .88rem; }
+.eco-ruta-controles .btn, .eco-ruta-controles select, .eco-ruta-resultados .btn { min-height: 44px; }
+.eco-ruta-resultados { display: grid; gap: .65rem; padding-left: 1.2rem; margin: .5rem 0 0; }
+.eco-ruta-resultados:empty { display: none; }
+.eco-ruta-resultados li { padding: .75rem; border: 1px solid var(--eco-border); border-radius: 12px; background: var(--eco-surface); overflow-wrap: anywhere; }
+.eco-ruta-resultados p { font-size: .85rem; margin: .25rem 0; }
+.eco-ruta-resultados .btn { margin-top: .4rem; }
+@media (max-width: 575.98px) { .eco-ruta-controles > * { flex: 1 1 100%; } }
+
+/* EcoValdivia Arcade: juego compacto, adaptable y sin temporizadores. */
+.eco-arcade-hud { display: flex; justify-content: space-between; align-items: center; gap: .5rem; color: var(--eco-moss); font-size: 1.1rem; }
+#eco-arcade-lives { color: #b73540; white-space: nowrap; font-size: 1.2rem; }
+.eco-arcade-stage { background: #e4eee0; border-radius: 16px; padding: .85rem; }
+.eco-arcade-emoji { display: block; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 1.2; margin-bottom: .35rem; }
+.eco-arcade-stage h3 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.eco-arcade-belt { height: 27px; border: 4px solid #52655a; border-radius: 18px; background: radial-gradient(circle at 50% 50%, #84968b 0 7px, #d9e2da 8px 9px, transparent 10px) 0 0 / 22px 19px repeat-x, #52655a; }
+.eco-arcade-bins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 1rem 0; }
+.eco-arcade-bin { --bin: #31704e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; min-width: 0; min-height: 100px; padding: .5rem .15rem; border: 1px solid var(--eco-border); border-radius: 12px; background: #f5f6ef; color: var(--eco-text); font: inherit; font-size: .79rem; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.eco-arcade-bin--carton { --bin: #326da2; }
+.eco-arcade-bin--pet { --bin: #a37414; }
+.eco-arcade-bin--aluminio { --bin: #566975; }
+.eco-arcade-bin-art { position: relative; display: grid; place-items: center; width: 46px; height: 54px; max-width: 86%; margin-top: 8px; background: var(--bin); color: white; border-radius: 3px 3px 9px 9px; box-shadow: inset 5px 0 #ffffff25; font-size: 1.4rem; }
+.eco-arcade-bin-art::before { content: ''; position: absolute; width: 112%; height: 8px; background: var(--bin); border: 1px solid #ffffff40; border-radius: 3px; top: -5px; }
+.eco-arcade-bin-art::after { content: ''; position: absolute; width: 40%; height: 5px; background: var(--bin); border-radius: 3px 3px 0 0; top: -10px; }
+.eco-arcade-bin:hover, .eco-arcade-bin:focus-visible { background: #e4eee0; border-color: var(--eco-moss); }
+.eco-arcade-feedback { min-height: 3em; line-height: 1.45; margin: .75rem 0; }
+#eco-arcade-result { padding: 1rem 0; color: var(--eco-moss); }
+@media (max-width: 420px) { .eco-arcade-bins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Tecnología EcoValdivia: flujo conceptual y ejemplo de uso ciudadano. */
+.eco-tech { display: grid; gap: 1rem; }
+.eco-tech-header, .eco-tech-flow { background: var(--eco-forest); color: #fff; padding: clamp(1rem, 3vw, 2rem); border-radius: 22px; }
+.eco-tech-header .eco-kicker { color: var(--eco-lime); }
+.eco-tech-header p:last-child, .eco-tech-flow > p { color: #dbe9de; max-width: 65ch; }
+.eco-tech-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin: 1.4rem 0; }
+.eco-tech-step { display: flex; flex-direction: column; gap: .65rem; align-items: center; justify-content: center; min-height: 100px; padding: .65rem .25rem; background: #24533e; color: white; border: 1px solid #77b786; border-radius: 14px; font: inherit; font-weight: 650; overflow-wrap: anywhere; }
+.eco-tech-number { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid #77b786; }
+.eco-tech-step[aria-pressed="true"] { background: var(--eco-lime); color: var(--eco-forest); border-color: white; }
+.eco-tech-flow :focus-visible { outline-color: var(--eco-lime); }
+.eco-tech-step[aria-pressed="true"]:focus-visible { outline-color: white; }
+.eco-tech-detail { min-height: 7rem; padding: 1rem; background: #1c4937; border-radius: 14px; }
+.eco-tech-detail p { margin-bottom: 0; color: #dbe9de; }
+.eco-tech-nav { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: 1rem; }
+.eco-tech-nav .btn, .eco-tech-demo .btn { min-height: 44px; }
+.eco-tech-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.2rem; background: var(--eco-surface-alt); padding: clamp(1rem, 3vw, 2rem); border-radius: 22px; align-items: center; }
+.eco-tech-demo { background: var(--eco-surface); border-radius: 16px; padding: 1rem; display: grid; gap: .75rem; }
+.eco-tech-demo-top { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 1rem; }
+.eco-tech-bin { position: relative; height: 132px; background: #dce9dc; border: 3px solid #31704e; border-top: 10px solid var(--eco-forest); border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
+.eco-tech-fill-bar { position: absolute; inset: auto 0 0; height: 35%; background: #77b786; transition: height .2s ease; }
+.eco-tech-bin span { position: relative; color: #102e24; background: #fffefaeb; padding: .25rem .5rem; border-radius: 6px; font-size: 1.2rem; font-weight: 750; }
+.eco-tech-fill-bar[data-state="limited"] { background: #d4a34a; }
+.eco-tech-fill-bar[data-state="full"] { background: #cb6550; }
+.eco-tech-fill-bar[data-state="offline"] { background: #9ca3af; }
+#eco-tech-status[data-state="available"] { color: #285d3b; }
+#eco-tech-status[data-state="limited"] { color: #774b17; }
+#eco-tech-status[data-state="full"] { color: #8b2927; }
+#eco-tech-status[data-state="offline"] { color: #52655a; }
+.eco-tech-demo label { font-weight: 650; }
+.eco-tech-demo input[type="range"] { width: 100%; accent-color: var(--eco-moss); }
+.eco-tech-connect { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.eco-tech-connect input { width: 1.2rem; height: 1.2rem; accent-color: var(--eco-moss); }
+.eco-tech-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.eco-tech-benefits article { border: 1px solid var(--eco-border); border-radius: 16px; padding: 1rem; background: var(--eco-surface); }
+.eco-tech-benefits h3 { font-size: 1.2rem; }
+.eco-tech-benefits p { margin-bottom: 0; color: var(--eco-gray); }
+.eco-tech > .btn { justify-self: start; min-height: 44px; }
+@media (max-width: 760px) { .eco-tech-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .eco-tech-example, .eco-tech-benefits { grid-template-columns: 1fr; } }
+
+/* Materiales aprobados: ilustraciones locales, proporciones completas. */
+.eco-brand-mark { padding: 0; overflow: hidden; }
+.eco-brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.eco-v2 .eco-material-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 1.25rem 0; align-items: stretch; }
+.eco-v2 .eco-material { min-width: 0; display: flex; flex-direction: column; gap: .45rem; padding: 10px 10px 13px; border: 1px solid var(--eco-border); border-radius: 22px; background: var(--eco-surface); color: var(--eco-forest); text-decoration: none; text-align: left; box-shadow: 0 8px 22px -22px #173a35; transition: transform .2s, box-shadow .2s; }
+.eco-v2 .eco-material > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; object-position: center; border-radius: 13px; margin-bottom: .3rem; background: transparent; }
+.eco-material-name { font-size: 1.1rem; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
+.eco-material-prep { font-size: .86rem; line-height: 1.5; color: var(--eco-gray); }
+.eco-material-examples { display: grid; gap: 4px; flex: 1; background: #edf3e9; border-radius: 11px; padding: 10px; font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
+.eco-material-examples strong { color: #286044; font-size: .74rem; }
+.eco-material-link { display: block; border-top: 1px solid var(--eco-border); padding-top: 11px; margin-top: auto; font-size: .83rem; font-weight: 650; color: #276243; }
+.eco-v2 .eco-material:hover { transform: translateY(-3px); box-shadow: var(--eco-shadow); }
+.eco-v2 .eco-material[aria-current="true"], .eco-v2 .eco-material:focus-visible { outline: 3px solid var(--eco-moss); outline-offset: 3px; }
+@media (max-width: 950px) { .eco-v2 .eco-material-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .eco-v2 .eco-material-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .eco-v2 .eco-material { padding: 8px; border-radius: 16px; } .eco-material-name { font-size: .97rem; } .eco-material-prep { font-size: .79rem; } .eco-material-examples { font-size: .75rem; padding: 7px; } .eco-material-link { font-size: .75rem; } }
+@media (max-width: 340px) { .eco-v2 .eco-material-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .eco-v2 .eco-material:hover { transform: none; } }
+
+/* V4.8.1 - Portada compacta y distribución pública sin recortes. */
+body.eco-v2 .site-header {
+    padding-inline: 12px;
+}
+body.eco-v2 .site-nav {
+    width: 100%;
+    max-width: 1392px;
+    box-sizing: border-box;
+}
+body.eco-v2 #contenido-principal.app-main {
+    width: 100%;
+    max-width: 1416px;
+    padding: 12px 12px 1.5rem !important;
+    box-sizing: border-box;
+}
+body.eco-v2 .hero-ecovaldivia {
+    width: 100%;
+    margin-inline: 0;
+    border-radius: 22px;
+    overflow: hidden;
+}
+/* Mayor especificidad que la regla de biodiversidad cargada después. */
+body.eco-v2 #inicio .hero-ecovaldivia .eco-hero-photo {
+    height: clamp(190px, 23vh, 300px);
+    width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center 57%;
+    flex: none;
+}
+body.eco-v2 #inicio .hero-inner {
+    padding: clamp(1.1rem, 2.4vw, 2rem);
+    box-sizing: border-box;
+}
+body.eco-v2 #inicio .hero-ecovaldivia h1 {
+    font-size: clamp(1.95rem, 3.6vw, 3.25rem);
+    max-width: 32ch;
+}
+body.eco-v2 #inicio .hero-text { margin-bottom: .8rem; }
+body.eco-v2 #inicio .hero-actions { flex-wrap: wrap; }
+
+/* El asistente ocupa su propia fila; mapa y fichas empiezan a la misma altura. */
+body.eco-v2 .eco-view[data-eco-view="mapa"] .eco-ruta {
+    margin: 1rem 0;
+    min-width: 0;
+}
+body.eco-v2 .eco-ruta-privacidad { font-size: .85rem; margin: .35rem 0 .65rem; }
+body.eco-v2 .eco-ruta-privacidad summary { cursor: pointer; color: var(--eco-moss); padding: .4rem 0; }
+body.eco-v2 .eco-ruta-resultados {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    padding-left: 0;
+    list-style: none;
+    align-items: stretch;
+}
+body.eco-v2 .eco-ruta-resultados li { display: flex; flex-direction: column; min-width: 0; }
+body.eco-v2 .eco-ruta-resultados li > button { margin-top: auto; align-self: stretch; }
+body.eco-v2 .eco-ruta-resultados li > a { align-self: stretch; }
+body.eco-v2 .eco-ruta-resultados li > p:last-of-type { margin-bottom: .7rem; }
+body.eco-v2 .public-layout { align-items: flex-start; }
+body.eco-v2 .public-layout > .public-map-column,
+body.eco-v2 .public-layout > .public-points-column { min-width: 0; }
+body.eco-v2 .public-layout .public-points-column,
+body.eco-v2 .public-layout #lista-puntos-ecovaldivia {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+body.eco-v2 .public-layout #lista-puntos-ecovaldivia > div { min-width: 0; scroll-margin-top: 7rem; }
+body.eco-v2 .public-layout #lista-puntos-ecovaldivia .card { min-width: 0; overflow-wrap: anywhere; }
+body.eco-v2 .public-layout .map-card { position: static; }
+body.eco-v2 .public-layout #mapa-titulo,
+body.eco-v2 .public-layout #lista-puntos,
+body.eco-v2 #eco-ruta-titulo { scroll-margin-top: 7rem; }
+@media (max-width: 575.98px) {
+    body.eco-v2 #inicio .hero-ecovaldivia .eco-hero-photo { height: clamp(145px, 22vh, 190px); object-position: center 57%; }
+    body.eco-v2 #inicio .hero-ecovaldivia h1 { font-size: clamp(1.8rem, 7.2vw, 2.4rem); }
+    body.eco-v2 #inicio .hero-inner { padding: 1.1rem; }
+    body.eco-v2 .eco-ruta-resultados { grid-template-columns: minmax(0, 1fr); }
+}

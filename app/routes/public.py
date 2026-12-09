@@ -9,6 +9,8 @@ from app.models import Contenedor, Material, PuntoReciclaje
 from app.services.mapa_publico_service import datos_mapa_publico
 from app.services.aviso_service import crear_aviso, limite_excedido, validar_aviso, validar_foto
 
+from app.services.aviso_convencional_service import buscar_punto, crear_convencional
+
 public_bp = Blueprint("public", __name__)
 
 
@@ -80,6 +82,25 @@ def reportar_aviso():
         return jsonify(ok=False, error="Límite de avisos alcanzado. Intenta más tarde."), 429
 
     datos = request.get_json(silent=True) if request.is_json else request.form
+    if datos is None or not hasattr(datos, "get"):
+        return jsonify(ok=False, error="Datos inválidos."), 400
+    referencia = datos.get("punto_id", "")
+    if isinstance(referencia, str) and referencia.startswith("conv:"):
+        try:
+            punto_conv = buscar_punto(referencia[5:])
+        except (OSError, ValueError):
+            return jsonify(ok=False, error="Catálogo no disponible."), 503
+        if punto_conv is None:
+            return jsonify(ok=False, error="El punto seleccionado no está disponible."), 404
+        try:
+            aviso_conv = crear_convencional(punto_conv, datos, request.files.get("foto"))
+        except ValueError as error:
+            return jsonify(ok=False, error=str(error)), 400
+        except SQLAlchemyError:
+            db.session.rollback()
+            return jsonify(ok=False, error="No pudimos guardar el aviso. Intenta nuevamente."), 500
+        return jsonify(ok=True, aviso_id=aviso_conv.id, origen="convencional",
+                       mensaje="Gracias. El operador verá tu aviso en su panel."), 201
     try:
         punto_id = int(datos.get("punto_id", ""))
     except (TypeError, ValueError):

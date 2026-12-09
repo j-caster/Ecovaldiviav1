@@ -161,7 +161,14 @@ class PanelConfirmacionTests(unittest.TestCase):
             self.login(nombre, password)
             respuesta = self.client.get("/panel/datos")
             self.assertEqual(respuesta.status_code, 200)
-            self.assertEqual(respuesta.headers["Cache-Control"], "no-store")
+            directivas = {
+                valor.strip().lower()
+                for valor in respuesta.headers["Cache-Control"].split(",")
+                }
+
+            self.assertIn("no-store", directivas)
+            self.assertIn("private", directivas)
+            self.assertNotIn("public", directivas)
             fila = next(c for c in respuesta.json["contenedores"] if c["codigo"] == "DEMO-CENTRO-01")
             self.assertEqual(set(fila), {"codigo", "punto", "porcentaje", "estado", "modo", "compuerta", "ultima_actualizacion", "alerta", "conectividad"})
             self.assertEqual(fila["conectividad"], "ONLINE")

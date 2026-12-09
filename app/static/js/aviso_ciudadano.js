@@ -17,6 +17,12 @@
         puntoId = boton.dataset.puntoId;
         nombrePunto.textContent = boton.dataset.puntoNombre || "Punto de reciclaje";
         formulario.reset();
+        const extra = document.getElementById("tipos-aviso-convencional");
+        if (extra) {
+            const convencional = String(puntoId).startsWith("conv:");
+            extra.hidden = !convencional;
+            extra.querySelectorAll("input").forEach(input => { input.disabled = !convencional; });
+        }
         error.classList.add("d-none");
         exito.classList.add("d-none");
         botonEnviar.disabled = false;
@@ -60,7 +66,8 @@
                 exito.classList.remove("d-none");
                 formulario.querySelectorAll("input, textarea, button").forEach(
                     elemento => { elemento.disabled = true; });
-                setTimeout(() => modal.hide(), 2000);
+                modalElemento.dispatchEvent(new CustomEvent("eco:reporte-confirmado"));
+                modal.hide();
             } else {
                 error.textContent = datos.error || "No pudimos enviar el aviso. Revisa tu conexión e inténtalo de nuevo.";
                 error.classList.remove("d-none");
@@ -76,5 +83,10 @@
     modalElemento.addEventListener("hidden.bs.modal", () => {
         formulario.querySelectorAll("input, textarea, button").forEach(
             elemento => { elemento.disabled = false; });
+        const extra = document.getElementById("tipos-aviso-convencional");
+        if (extra) {
+            extra.hidden = true;
+            extra.querySelectorAll("input").forEach(input => { input.disabled = true; });
+        }
     });
 })();

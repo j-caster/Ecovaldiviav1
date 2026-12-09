@@ -2,8 +2,10 @@ from flask import Flask
 
 from config import Config
 from app.extensions import db, login_manager
-from app.services.security import csrf_token
+from app.services.security import (csrf_token, FormularioCSRFInvalido,
+                                   manejar_csrf_invalido, no_cache_privado)
 from app.services.fecha_service import fecha_chile
+from app.services.paginas_error import registrar_paginas_error
 
 
 def create_app(config_class=Config):
@@ -23,6 +25,9 @@ def create_app(config_class=Config):
     from app.routes.operacion import operacion_bp
     from app.routes.iot_api import iot_api_bp
 
+    app.register_error_handler(FormularioCSRFInvalido, manejar_csrf_invalido)
+    registrar_paginas_error(app)
+    app.after_request(no_cache_privado)
     app.register_blueprint(public_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)

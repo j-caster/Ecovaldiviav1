@@ -29,8 +29,41 @@
         return dias === 1 ? "hace 1 día" : `hace ${dias} días`;
     }
 
+    function minutosDesde(valor) {
+        if (!valor) return null;
+        const instante = Date.parse(valor);
+        return Number.isFinite(instante) ? Math.floor(Math.max(0, Date.now() - instante) / 60000) : null;
+    }
+
     function normalizarTexto(valor) {
         return String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    // Diccionario local: identifica residuos conocidos, sin enviar la consulta a terceros.
+    const RESIDUOS = [
+        {id: "vidrio", nombre: "Vidrio de envases", entradas: ["botella de vidrio", "botellas de vidrio", "frasco", "frascos", "vidrio"], material: /\bvidrio\b/, consejo: "Lleva solo botellas y frascos limpios; no espejos ni cerámica."},
+        {id: "pet", nombre: "Plástico PET 1", entradas: ["botella de agua", "botella de bebida", "botella pet", "botellas pet", "pet", "pet 1"], material: /\bpet\b|\bplastico(?:s)?\s*(?:tipo\s*)?1\b/, consejo: "Verifica el símbolo PET 1, enjuaga y sigue las instrucciones del punto."},
+        {id: "aluminio", nombre: "Aluminio", entradas: ["lata de bebida", "latas de bebida", "lata de aluminio", "aluminio"], material: /\baluminio\b/, consejo: "Enjuaga y seca las latas. No mezcles con otros metales sin confirmar."},
+        {id: "carton", nombre: "Papel y cartón", entradas: ["carton", "papel", "caja de carton", "diario", "periodico", "revista"], material: /\b(?:papel|carton)\b/, consejo: "Lleva papel y cartón secos y limpios; no envases de líquidos."},
+        {id: "hdpe", nombre: "Plástico HDPE / ADPE 2", entradas: ["hdpe", "adpe", "pead", "plastico 2", "botella hdpe", "envase de detergente"], material: /\b(?:hdpe|adpe|pead)\b|\bplastico(?:s)?\s*(?:tipo\s*)?2\b/, consejo: "Confirma el símbolo 2 del envase, vacíalo y consulta las instrucciones del punto."},
+        {id: "tetra", nombre: "Cartón para líquidos", entradas: ["tetra pak", "tetrapak", "caja de leche", "caja de jugo", "carton para liquidos"], material: /\btetra\s*pak\b|\btetra\b|carton(?:es)? para liquidos/, consejo: "Enjuaga, escurre y aplasta el envase; no lo mezcles con cartón común."},
+        {id: "hojalata", nombre: "Hojalata", entradas: ["hojalata", "lata de conserva", "lata de atun"], material: /\bhojalata\b/, consejo: "Confirma el material de la lata y evita los bordes cortantes."},
+        {id: "pilas", nombre: "Pilas", entradas: ["pila", "pilas", "pila usada"], material: /\bpilas?\b/, consejo: "Utiliza exclusivamente un punto de acopio de pilas."},
+        {id: "aceite", nombre: "Aceite de cocina usado", entradas: ["aceite de cocina", "aceite usado de cocina", "aceite vegetal"], material: /\baceite\b.*\b(?:cocina|vegetal|comestible)\b/, consejo: "Deja enfriar el aceite y consulta cómo entregarlo en el punto habilitado."},
+        {id: "neumaticos", nombre: "Neumáticos", entradas: ["neumatico", "neumaticos"], material: /\bneumaticos?\b/, consejo: "Confirma las dimensiones y condiciones aceptadas antes de llevarlos."}
+    ];
+    function clasificarResiduo(texto) {
+        const valor = normalizarTexto(texto);
+        return RESIDUOS.find(r => r.entradas.includes(valor) || normalizarTexto(r.nombre) === valor) || null;
+    }
+    function aceptaResiduo(residuo, materiales) {
+        if (!residuo) return true;
+        return materiales.some(material => {
+            const texto = normalizarTexto(material);
+            // No confundir cartón de embalajes con cartón para líquidos.
+            if (residuo.id === "carton" && /tetra|para liquidos/.test(texto)) return false;
+            return residuo.material.test(texto);
+        });
     }
 
     function textoBusqueda() {
@@ -52,7 +85,7 @@
     ];
 
     // El selector trae materiales de la base; se traducen a las categorías del JSON importado.
-    function materialSeleccionado() {
+    function leerMaterialSeleccionado() {
         if (!selectMaterial || !selectMaterial.value) return null;
         const opcion = (selectMaterial.selectedOptions && selectMaterial.selectedOptions[0])
             || (selectMaterial.options && selectMaterial.options[selectMaterial.selectedIndex]);
@@ -74,7 +107,32 @@
     const contadorPanel = document.getElementById("contador-puntos-ecovaldivia");
     const selectMaterial = document.getElementById("material");
     const entradaBusqueda = document.getElementById("buscar-punto");
+    const selectTipo = document.getElementById("tipo-punto");
+    const formularioResiduo = document.getElementById("eco-residuo-form");
+    const entradaResiduo = document.getElementById("eco-residuo");
+    const estadoResiduo = document.getElementById("eco-residuo-estado");
+    const limpiarResiduo = document.getElementById("eco-residuo-limpiar");
+    let residuoAplicado = null;
+
+    function tipoSeleccionado() {
+        const valor = selectTipo?.value;
+        return valor === "convencional" || valor === "inteligente" ? valor : "todos";
+    }
+
+    function permiteTipo(tipo) {
+        const elegido = tipoSeleccionado();
+        return elegido === "todos" || elegido === tipo;
+    }
+
+    function coincideInteligente(punto) {
+        return permiteTipo("inteligente") && coincideBusqueda(punto.nombre, punto.direccion)
+            && aceptaResiduo(residuoAplicado, Array.isArray(punto.materiales) ? punto.materiales : []);
+    }
     if (!contenedor || !datos) return;
+
+    const materialAplicado = leerMaterialSeleccionado();
+    const materialIdAplicado = selectMaterial?.value || "";
+    function materialSeleccionado() { return materialAplicado; }
 
     let puntosInteligentes = [];
     try {
@@ -110,6 +168,47 @@
         return p;
     }
 
+    function enlaceCompartir(punto) {
+        if (!coordenadasValidas(punto)) return null;
+        const destino = new URL("https://www.openstreetmap.org/");
+        destino.searchParams.set("mlat", String(punto.latitud));
+        destino.searchParams.set("mlon", String(punto.longitud));
+        destino.hash = `map=17/${punto.latitud}/${punto.longitud}`;
+        const url = new URL("https://wa.me/");
+        url.searchParams.set("text", `Punto de reciclaje EcoValdivia: ${punto.nombre || "Punto de reciclaje"}\nUbicación registrada (verifica antes de ir): ${destino.href}`);
+        const enlace = document.createElement("a");
+        enlace.className = "btn btn-outline-success btn-sm eco-share-point";
+        enlace.href = url.href;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = "Compartir por WhatsApp";
+        return enlace;
+    }
+
+    function urlRutaExterna(punto, modo = "walking") {
+        if (!coordenadasValidas(punto)) return null;
+        const url = new URL("https://www.google.com/maps/dir/");
+        url.searchParams.set("api", "1");
+        url.searchParams.set("destination", `${punto.latitud},${punto.longitud}`);
+        url.searchParams.set("travelmode", ["walking", "bicycling", "driving"].includes(modo) ? modo : "walking");
+        return url.href;
+    }
+
+    function enlaceRuta(punto) {
+        const modo = document.getElementById("eco-ruta-modo");
+        const href = urlRutaExterna(punto, modo?.value);
+        if (!href) return null;
+        const enlace = document.createElement("a");
+        enlace.className = "btn btn-outline-success btn-sm eco-share-point";
+        enlace.href = href;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = "Cómo llegar (Google Maps)";
+        // Los popups y fichas pueden haberse creado antes de cambiar el transporte.
+        enlace.addEventListener("click", () => { enlace.href = urlRutaExterna(punto, modo?.value); });
+        return enlace;
+    }
+
     function popupInteligente(punto) {
         const contenido = document.createElement("div");
         contenido.className = "mapa-popup";
@@ -124,10 +223,14 @@
         for (const c of punto.contenedores) {
             const porcentaje = Number.isFinite(c.porcentaje_llenado)
                 ? `${c.porcentaje_llenado.toFixed(1)}%` : "Sin datos de llenado";
-            const sinConexion = c.conectividad === "OFFLINE" ? " · sensor sin conexión" : "";
+            const sinConexion = c.en_linea === false ? " · sensor sin conexión" : "";
             contenido.append(parrafo(`${c.codigo}: ${c.estado || "Sin estado"} · ${porcentaje}${sinConexion}`));
         }
         if (!punto.contenedores.length) contenido.append(parrafo("Sin contenedores activos registrados."));
+        const compartir = enlaceCompartir(punto);
+        if (compartir) contenido.append(compartir);
+        const ruta = enlaceRuta(punto);
+        if (ruta) contenido.append(ruta);
         return contenido;
     }
 
@@ -173,6 +276,17 @@
         };
     }
 
+    function botonAvisoConvencional(punto) {
+        if (!punto.id_convencional) return null;
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "btn btn-outline-success btn-sm mt-2 btn-avisar-problema";
+        boton.dataset.puntoId = "conv:" + punto.id_convencional;
+        boton.dataset.puntoNombre = String(punto.nombre || "Punto de reciclaje");
+        boton.textContent = "Reportar un problema";
+        return boton;
+    }
+
     function popupImportado(punto, detalle = detalleImportado(punto)) {
         const contenido = document.createElement("div");
         contenido.className = "mapa-popup";
@@ -189,6 +303,12 @@
         const categoria = document.createElement("p");
         categoria.textContent = `Categoría: ${detalle.categoria}`;
         contenido.append(tipo, titulo, ubicacion, materiales, categoria);
+        const botonAviso = botonAvisoConvencional(punto);
+        if (botonAviso) contenido.append(botonAviso);
+        const compartir = enlaceCompartir(punto);
+        if (compartir) contenido.append(compartir);
+        const ruta = enlaceRuta(punto);
+        if (ruta) contenido.append(ruta);
         return contenido;
     }
 
@@ -227,7 +347,7 @@
         if (!mapa) return;
         const ids = new Set();
         for (const punto of nuevosPuntos) {
-            if (!coordenadasValidas(punto) || !coincideBusqueda(punto.nombre, punto.direccion)) continue;
+            if (!coordenadasValidas(punto) || !coincideInteligente(punto)) continue;
             const id = String(punto.punto_id);
             ids.add(id);
             const posicion = [punto.latitud, punto.longitud];
@@ -262,6 +382,16 @@
         }
     }
 
+    function actualizarCompartir(tarjeta, punto) {
+        const espacio = tarjeta.querySelector("[data-compartir-punto]");
+        if (!espacio) return;
+        const compartir = enlaceCompartir(punto);
+        const anterior = espacio.firstElementChild;
+        if (compartir && anterior?.href === compartir.href && espacio.children?.length === 2) return;
+        const ruta = enlaceRuta(punto);
+        espacio.replaceChildren(...[compartir, ruta].filter(Boolean));
+    }
+
     function actualizarTarjetas(nuevosPuntos) {
         const colores = {"Disponible": "state-disponible", "Medio": "state-medio",
             "Casi lleno": "state-casi", "Lleno": "state-lleno"};
@@ -269,13 +399,20 @@
         for (const tarjeta of document.querySelectorAll("article[data-punto-id]")) {
             const punto = porId.get(tarjeta.dataset.puntoId);
             if (!punto) continue;
+            actualizarCompartir(tarjeta, punto);
             const porCodigo = new Map(punto.contenedores.map(c => [c.codigo, c]));
             for (const bloque of tarjeta.querySelectorAll("[data-contenedor-codigo]")) {
                 const c = porCodigo.get(bloque.dataset.contenedorCodigo);
                 bloque.hidden = !c;
                 if (!c) continue;
-                bloque.querySelector('[data-campo="estado"]').textContent = c.estado || "Sin estado";
-                bloque.querySelector('[data-campo="estado"]').className = `badge status-badge ${colores[c.estado] || "state-neutral"}`;
+                const sinConexion = c.en_linea === false;
+                bloque.querySelector('[data-campo="estado"]').textContent = sinConexion ? "Sin conexión" : (c.estado || "Sin estado");
+                bloque.querySelector('[data-campo="estado"]').className = `badge status-badge ${sinConexion ? "state-neutral" : (colores[c.estado] || "state-neutral")}`;
+                const ultimoDato = bloque.querySelector('[data-campo="ultimo-dato"]');
+                if (ultimoDato) {
+                    ultimoDato.hidden = !sinConexion;
+                    ultimoDato.textContent = `Último dato: ${fechaChile(c.ultima_actualizacion) || "sin registro"}`;
+                }
                 bloque.querySelector('[data-campo="porcentaje"]').textContent = Number.isFinite(c.porcentaje_llenado)
                     ? `${c.porcentaje_llenado.toFixed(1)}%` : "Sin datos";
                 const progreso = bloque.querySelector('[data-campo="progreso"]');
@@ -292,10 +429,10 @@
                 }
                 bloque.querySelector('[data-campo="fecha"]').textContent = fechaChile(c.ultima_actualizacion) || "Sin actualización registrada";
                 const hace = bloque.querySelector('[data-campo="hace"]');
-                if (hace) hace.textContent = c.ultima_actualizacion ? haceTiempo(c.hace_minutos) : "Sin actualización registrada";
+                if (hace) hace.textContent = c.ultima_actualizacion ? haceTiempo(minutosDesde(c.ultima_actualizacion)) : "Sin actualización registrada";
                 const conectividad = bloque.querySelector('[data-campo="conectividad"]');
                 if (conectividad) {
-                    const enLinea = c.conectividad === "ONLINE";
+                    const enLinea = c.en_linea === true;
                     conectividad.textContent = enLinea ? "Sensor en línea" : "Sensor sin conexión";
                     conectividad.className = `badge status-badge ${enLinea ? "state-disponible" : "state-neutral"}`;
                 }
@@ -351,7 +488,8 @@
     const capasConvencionales = new Map();
 
     function modoResultados() {
-        return Boolean(textoBusqueda()) || Boolean(materialSeleccionado());
+        return tipoSeleccionado() !== "todos" || Boolean(filtroImportado)
+            || Boolean(textoBusqueda()) || Boolean(materialSeleccionado()) || Boolean(residuoAplicado);
     }
 
     function coincideRegistro(registro) {
@@ -360,21 +498,23 @@
             detalle.materiales.join(" "));
     }
 
+    function coincideConvencional(registro, material = materialSeleccionado()) {
+        if (!permiteTipo("convencional")) return false;
+        if (filtroImportado && !registro.categorias.includes(filtroImportado)) return false;
+        if (material && !material.categorias.some(clave => registro.categorias.includes(clave))) return false;
+        if (residuoAplicado && !aceptaResiduo(residuoAplicado, registro.detalle.materiales)) return false;
+        return coincideRegistro(registro);
+    }
+
     function visibleInteligente(id) {
-        if (modoResultados()) {
-            const punto = puntosPorId.get(id);
-            return Boolean(punto) && coincideBusqueda(punto.nombre, punto.direccion);
-        }
-        return Boolean(seleccion) && seleccion.tipo === "inteligente" && seleccion.id === id;
+        const punto = puntosPorId.get(id);
+        if (!punto || !coincideInteligente(punto)) return false;
+        return modoResultados() || (Boolean(seleccion) && seleccion.tipo === "inteligente" && seleccion.id === id);
     }
 
     function visibleConvencional(registro) {
-        if (modoResultados()) {
-            const material = materialSeleccionado();
-            if (material && !material.categorias.some(clave => registro.categorias.includes(clave))) return false;
-            return coincideRegistro(registro);
-        }
-        return Boolean(seleccion) && seleccion.tipo === "convencional" && seleccion.id === registro.id;
+        if (!coincideConvencional(registro)) return false;
+        return modoResultados() || (Boolean(seleccion) && seleccion.tipo === "convencional" && seleccion.id === registro.id);
     }
 
     function actualizarPanel() {
@@ -401,6 +541,10 @@
                 const filtros = [];
                 if (busqueda) filtros.push(`«${busqueda}»`);
                 if (material) filtros.push(`el material «${material.nombre}»`);
+                const tipo = tipoSeleccionado();
+                if (tipo !== "todos") filtros.push(tipo === "convencional" ? "puntos convencionales" : "puntos inteligentes");
+                if (filtroImportado) filtros.push(`el filtro convencional «${filtroImportado}»`);
+                if (residuoAplicado) filtros.push(`el residuo «${residuoAplicado.nombre}»`);
                 estadoPanel.hidden = false;
                 estadoPanel.textContent = visibles
                     ? `${visibles === 1 ? "1 punto coincide" : `${visibles} puntos coinciden`} con ${filtros.join(" y ")}.`
@@ -612,6 +756,12 @@
         categoria.textContent = `Categoría: ${detalle.categoria}`;
 
         cuerpo.append(titulo, direccion, tituloMateriales, materiales, categoria);
+        const botonAviso = botonAvisoConvencional(registro.punto);
+        if (botonAviso) cuerpo.append(botonAviso);
+        const compartir = enlaceCompartir(registro.punto);
+        if (compartir) cuerpo.append(compartir);
+        const ruta = enlaceRuta(registro.punto);
+        if (ruta) cuerpo.append(ruta);
         tarjeta.append(cuerpo);
         envoltorio.append(tarjeta);
         envoltorio.hidden = true;
@@ -633,23 +783,34 @@
 
     function aplicarFiltroImportado() {
         const material = materialSeleccionado();
-        puntosVisibles = registrosImportados.filter(registro => {
-            if (filtroImportado && !registro.categorias.includes(filtroImportado)) return false;
-            if (material && !material.categorias.some(clave => registro.categorias.includes(clave))) return false;
-            return coincideRegistro(registro);
-        });
-        actualizarCapasConvencionales();
+        puntosVisibles = registrosImportados.filter(registro => coincideConvencional(registro, material));
+        if (mapa) actualizarCapasConvencionales();
         actualizarPanel();
         if (estadoFiltros) {
+            if (!permiteTipo("convencional")) {
+                estadoFiltros.textContent = "Mostrando solo contenedores inteligentes.";
+                return;
+            }
             const cantidad = puntosVisibles.length;
             const puntos = cantidad === 1 ? "1 punto convencional" : `${cantidad} puntos convencionales`;
-            const conFiltros = filtroImportado || material ? " con los filtros seleccionados" : "";
+            const conFiltros = filtroImportado || material || residuoAplicado || textoBusqueda() ? " con los filtros seleccionados" : "";
             estadoFiltros.textContent = `${puntos}${conFiltros} en el mapa.`;
         }
     }
 
     const filtros = document.querySelectorAll("[data-filtro-mapa]");
     const botonUbicar = document.getElementById("ubicar-mas-cercano");
+    const rutaModo = document.getElementById("eco-ruta-modo");
+    const rutaPrioridad = document.getElementById("eco-ruta-prioridad");
+    const rutaEstado = document.getElementById("eco-ruta-estado");
+    const rutaResultados = document.getElementById("eco-ruta-resultados");
+    const rutaLimpiar = document.getElementById("eco-ruta-limpiar");
+    let solicitudRuta = 0;
+    let buscandoRuta = false;
+    let rutaActiva = false;
+    let importadosCargados = false;
+    let datosInteligentesRecientes = true;
+    const filtrosConvencionales = document.getElementById("filtros-convencionales");
     const botonReintentar = document.getElementById("reintentar-puntos-mapa");
     let timerDatos;
     let timerImportados;
@@ -657,7 +818,7 @@
 
     function habilitarControles(habilitados) {
         for (const boton of filtros) boton.disabled = !habilitados;
-        if (botonUbicar) botonUbicar.disabled = !habilitados;
+        // La búsqueda también puede funcionar con puntos inteligentes si falla la carga convencional.
     }
 
     async function consultarJson(url) {
@@ -683,6 +844,7 @@
             if (!Array.isArray(datosJson)) throw new Error("Formato de puntos inválido.");
             if (detenido) return;
             registrosImportados = prepararImportados(datosJson);
+            importadosCargados = true;
             crearTarjetasConvencionales();
             aplicarFiltroImportado();
             habilitarControles(true);
@@ -705,11 +867,59 @@
     for (const boton of filtros) {
         boton.addEventListener("click", () => {
             const clave = boton.dataset.filtroMapa;
+            invalidarRuta();
             filtroImportado = filtroImportado === clave ? "" : clave;
             for (const otro of filtros) otro.setAttribute("aria-pressed", String(otro.dataset.filtroMapa === filtroImportado));
             aplicarFiltroImportado();
         });
     }
+    function sincronizarControlesTipo() {
+        const mostrar = permiteTipo("convencional");
+        if (filtrosConvencionales) filtrosConvencionales.hidden = !mostrar;
+
+        if (!mostrar) {
+            filtroImportado = "";
+            for (const boton of filtros) boton.setAttribute("aria-pressed", "false");
+        }
+    }
+
+    selectTipo?.addEventListener("change", () => {
+        invalidarRuta();
+        seleccion = null;
+        mapa?.closePopup?.();
+        sincronizarControlesTipo();
+        aplicarFiltroImportado();
+        aplicarPuntosInteligentes();
+        const url = new URL(window.location.href);
+        const tipo = tipoSeleccionado();
+        if (tipo === "todos") url.searchParams.delete("tipo");
+        else url.searchParams.set("tipo", tipo);
+        window.history.replaceState(null, "", url);
+    });
+
+    function aplicarResiduo(residuo) {
+        invalidarRuta();
+        residuoAplicado = residuo;
+        seleccion = null;
+        mapa?.closePopup?.();
+        aplicarFiltroImportado();
+        aplicarPuntosInteligentes();
+        if (limpiarResiduo) limpiarResiduo.hidden = !residuo;
+    }
+    formularioResiduo?.addEventListener("submit", evento => {
+        evento.preventDefault();
+        const residuo = clasificarResiduo(entradaResiduo?.value);
+        aplicarResiduo(residuo);
+        if (estadoResiduo) estadoResiduo.textContent = residuo
+            ? `${residuo.nombre}: ${residuo.consejo} Se combinan los filtros actuales; solo se muestran coincidencias con materiales registrados.`
+            : "No reconocemos ese residuo con certeza. Prueba una sugerencia o consulta las instrucciones del punto; no lo deposites sin confirmar.";
+    });
+    limpiarResiduo?.addEventListener("click", () => {
+        if (entradaResiduo) entradaResiduo.value = "";
+        aplicarResiduo(null);
+        if (estadoResiduo) estadoResiduo.textContent = "Filtro de residuo quitado.";
+    });
+
     botonReintentar?.addEventListener("click", () => cargarImportados());
 
     function haversine(lat1, lon1, lat2, lon2) {
@@ -718,49 +928,136 @@
         const dLon = (lon2 - lon1) * rad;
         const a = Math.sin(dLat / 2) ** 2
             + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
-        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const acotado = Math.max(0, Math.min(1, a));
+        return 6371 * 2 * Math.atan2(Math.sqrt(acotado), Math.sqrt(1 - acotado));
     }
 
+    // No confundir el estado de un sensor con capacidad confirmada para un material.
+    const MAX_EDAD_SENSOR_MS = 15 * 60 * 1000;
+    function estadoCapacidad(punto, ahora = Date.now(), datosVigentes = true) {
+        const contenedores = Array.isArray(punto.contenedores) ? punto.contenedores : [];
+        const recientes = contenedores.filter(c => {
+            const fecha = Date.parse(c.ultima_actualizacion);
+            return datosVigentes && c.en_linea === true && Number.isFinite(fecha)
+                && fecha <= ahora && ahora - fecha <= MAX_EDAD_SENSOR_MS
+                && Number.isFinite(c.porcentaje_llenado) && c.porcentaje_llenado >= 0 && c.porcentaje_llenado <= 100;
+        });
+        if (contenedores.length && recientes.length === contenedores.length) {
+            if (recientes.every(c => ["Disponible", "Medio"].includes(c.estado) && c.porcentaje_llenado < 100))
+                return {orden: 0, texto: "Sensores recientes: todos los contenedores registrados indican espacio. Confirma el material y el estado al llegar."};
+            if (recientes.every(c => c.estado === "Lleno" || c.porcentaje_llenado === 100))
+                return {orden: 2, texto: "Sensores recientes: todos los contenedores registrados indican lleno. Se recomienda otra opción."};
+        }
+        return {orden: 1, texto: "Capacidad no confirmada: estado parcial, casi lleno, sin datos recientes o sin conexión."};
+    }
+
+    function ordenarDestinos(candidatos, origen, prioridad) {
+        return candidatos.map(c => ({...c, distancia: haversine(origen.latitude, origen.longitude, c.punto.latitud, c.punto.longitud)}))
+            .sort((a, b) => (prioridad === "capacidad" ? a.capacidad.orden - b.capacidad.orden : 0)
+                || a.distancia - b.distancia).slice(0, 3);
+    }
+
+    function candidatosRuta() {
+        const convencionales = registrosImportados.filter(r => coincideConvencional(r)).map(r => ({
+            tipo: "convencional", id: r.id, punto: r.punto, direccion: r.detalle.ubicacion,
+            materiales: r.detalle.materiales, capacidad: {orden: 1, texto: "Capacidad no monitoreada. Confirma disponibilidad antes de ir."}
+        }));
+        const inteligentes = [...puntosPorId.values()].filter(p => coordenadasValidas(p) && coincideInteligente(p)).map(p => ({
+            tipo: "inteligente", id: String(p.punto_id), punto: p, direccion: p.direccion,
+            materiales: Array.isArray(p.materiales) ? p.materiales : [], capacidad: estadoCapacidad(p, Date.now(), datosInteligentesRecientes)
+        }));
+        return [...convencionales, ...inteligentes];
+    }
+
+    function invalidarRuta(mensaje = "Los filtros cambiaron. Realiza una nueva búsqueda si lo necesitas.") {
+        const habiaRuta = rutaActiva || buscandoRuta;
+        solicitudRuta++;
+        rutaActiva = false;
+        // Una solicitud geográfica en curso no se puede abortar; esperamos su callback.
+        if (rutaResultados) rutaResultados.replaceChildren();
+        if (rutaLimpiar) rutaLimpiar.hidden = !buscandoRuta;
+        if (habiaRuta && rutaEstado) rutaEstado.textContent = mensaje;
+    }
+
+    function mostrarDestinos(destinos) {
+        if (!rutaResultados) return;
+        rutaResultados.replaceChildren();
+        for (const destino of destinos) {
+            const fila = document.createElement("li");
+            const titulo = document.createElement("h4");
+            titulo.className = "h6 mb-1";
+            titulo.textContent = destino.punto.nombre || "Punto de reciclaje";
+            const distancia = destino.distancia.toLocaleString("es-CL", {maximumFractionDigits: 2});
+            fila.append(titulo, parrafo(`${destino.tipo === "inteligente" ? "Inteligente" : "Convencional"} · ${distancia} km en línea recta`),
+                parrafo(destino.direccion || "Sin dirección registrada"), parrafo(`Materiales: ${destino.materiales.join(", ") || "Sin registro"}`),
+                parrafo(destino.capacidad.texto));
+            const ver = document.createElement("button");
+            ver.type = "button";
+            ver.className = "btn btn-outline-success btn-sm";
+            ver.textContent = "Ver en EcoValdivia";
+            ver.addEventListener("click", () => seleccionar(destino.tipo, destino.id, {centrar: true}));
+            if (mapa) fila.append(ver);
+            const enlace = enlaceRuta(destino.punto);
+            if (enlace) fila.append(enlace);
+            rutaResultados.append(fila);
+        }
+    }
+
+    rutaPrioridad?.addEventListener("change", () => invalidarRuta());
+    rutaLimpiar?.addEventListener("click", () => invalidarRuta("Resultados eliminados."));
     botonUbicar?.addEventListener("click", () => {
+        if (buscandoRuta || detenido) return;
+        invalidarRuta("");
         if (!navigator.geolocation) {
-            if (aviso) aviso.textContent = "Tu navegador no permite geolocalización.";
+            if (rutaEstado) rutaEstado.textContent = "La geolocalización no está disponible. Elige un punto y abre Cómo llegar para ingresar tu dirección manualmente.";
             return;
         }
+        if (!candidatosRuta().length) {
+            if (rutaEstado) rutaEstado.textContent = "No hay destinos compatibles cargados. Revisa los filtros o espera la carga del mapa.";
+            return;
+        }
+        const id = ++solicitudRuta;
+        buscandoRuta = true;
         botonUbicar.disabled = true;
-        navigator.geolocation.getCurrentPosition(posicion => {
-            const origen = posicion.coords;
-            let cercano = null;
-            let distanciaCercana = Infinity;
-            for (const registro of puntosVisibles) {
-                const distancia = haversine(origen.latitude, origen.longitude, ...registro.posicion);
-                if (distancia < distanciaCercana) {
-                    distanciaCercana = distancia;
-                    cercano = registro;
+        if (rutaLimpiar) rutaLimpiar.hidden = false;
+        if (rutaEstado) rutaEstado.textContent = "Solicitando ubicación una sola vez…";
+        const finalizar = () => {
+            buscandoRuta = false;
+            botonUbicar.disabled = false;
+            if (rutaLimpiar) rutaLimpiar.hidden = !rutaActiva;
+        };
+        try {
+            navigator.geolocation.getCurrentPosition(posicion => {
+                if (id !== solicitudRuta || detenido) { finalizar(); return; }
+                // No guardar el origen ni incluirlo en enlaces, marcadores o solicitudes HTTP.
+                const origen = posicion.coords;
+                if (!coordenadasValidas({latitud: origen.latitude, longitud: origen.longitude})) {
+                    if (rutaEstado) rutaEstado.textContent = "La ubicación recibida no es válida.";
+                    finalizar(); return;
                 }
-            }
-            botonUbicar.disabled = false;
-            if (!cercano) {
-                if (aviso) aviso.textContent = "No hay puntos convencionales visibles para localizar.";
-                return;
-            }
-            if (aviso) aviso.textContent = "";
-            mapa.setView(cercano.posicion, ZOOM_PUNTOS_INDIVIDUALES, {animate: false});
-            const capa = [...capasConvencionales.values()].find(capa => capa.miembros.includes(cercano));
-            if (capa.mostrarPunto) capa.mostrarPunto(cercano.id);
-            else capa.marcador.openPopup();
-            seleccionar("convencional", cercano.id);
-            if (estadoFiltros) estadoFiltros.textContent = `Punto convencional más cercano: ${cercano.punto.nombre}.`;
-        }, error => {
-            botonUbicar.disabled = false;
-            if (aviso) {
-                aviso.textContent = error?.code === 1
-                    ? "No autorizaste la geolocalización. Puedes usar los filtros o seleccionar un punto del mapa."
-                    : "No fue posible obtener tu ubicación. Inténtalo nuevamente.";
-            }
-        }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 300000});
+                const destinos = ordenarDestinos(candidatosRuta(), origen, rutaPrioridad?.value);
+                mostrarDestinos(destinos);
+                rutaActiva = destinos.length > 0;
+                if (rutaEstado) rutaEstado.textContent = destinos.length
+                    ? `${destinos.length} sugerencias según los datos cargados en este momento. Las distancias no son rutas por calles; abre Cómo llegar para obtener indicaciones. ${!importadosCargados && permiteTipo("convencional") ? "Los puntos convencionales aún no están disponibles; la lista puede estar incompleta." : ""}`
+                    : "No hay puntos compatibles con los filtros actuales.";
+                finalizar();
+            }, error => {
+                if (id === solicitudRuta && !detenido && rutaEstado) rutaEstado.textContent = error?.code === 1
+                    ? "No autorizaste la ubicación. Elige un punto del mapa y abre Cómo llegar para ingresar tu dirección manualmente."
+                    : "No fue posible obtener tu ubicación. Puedes volver a intentar o elegir un punto manualmente.";
+                finalizar();
+            }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 0});
+        } catch {
+            if (rutaEstado) rutaEstado.textContent = "El navegador no pudo solicitar la ubicación. Elige un punto manualmente.";
+            finalizar();
+        }
     });
 
+    if (botonUbicar) botonUbicar.disabled = false;
+
     habilitarControles(false);
+    sincronizarControlesTipo();
     if (mapa) {
         mapa.on("zoomend resize", actualizarCapasConvencionales);
         actualizarMapaInteligente(puntosInteligentes);
@@ -768,12 +1065,15 @@
     } else if (estadoFiltros) {
         estadoFiltros.textContent = "Los puntos convencionales requieren el mapa interactivo.";
     }
+    for (const [id, tarjeta] of tarjetasInteligentes) {
+        const punto = puntosPorId.get(id);
+        if (punto) actualizarCompartir(tarjeta, punto);
+    }
     actualizarPanel();
 
     function urlDatos() {
         const url = new URL(contenedor.dataset.endpoint, window.location.href);
-        const parametros = new URLSearchParams(window.location.search);
-        const material = parametros.get("material") || document.getElementById("material")?.value;
+        const material = materialIdAplicado;
         if (material) url.searchParams.set("material", material);
         const busqueda = entradaBusqueda ? entradaBusqueda.value.trim() : "";
         if (busqueda) url.searchParams.set("q", busqueda);
@@ -787,11 +1087,13 @@
             const nuevos = await consultarJson(urlDatos());
             if (!Array.isArray(nuevos.puntos)) throw new Error("Respuesta pública inválida.");
             if (detenido) return;
+            datosInteligentesRecientes = true;
             ultimosPuntosInteligentes = nuevos.puntos;
             puntosPorId.clear();
             for (const punto of nuevos.puntos) puntosPorId.set(String(punto.punto_id), punto);
             aplicarPuntosInteligentes();
         } catch {
+            datosInteligentesRecientes = false;
             console.debug("EcoValdivia: actualización pública no disponible; se reintentará.");
         } finally {
             if (!detenido) timerDatos = setTimeout(actualizar, INTERVALO_ACTUALIZACION_MS);
@@ -820,14 +1122,19 @@
 
     if (entradaBusqueda) {
         entradaBusqueda.addEventListener("input", () => {
+            invalidarRuta();
             clearTimeout(timerBusqueda);
             timerBusqueda = setTimeout(alEscribirBusqueda, 250);
         });
     }
 
     timerDatos = setTimeout(actualizar, INTERVALO_ACTUALIZACION_MS);
+    window.addEventListener('eco:map-visible', () => {
+        if (mapa && typeof mapa.invalidateSize === 'function') mapa.invalidateSize({pan:false});
+    });
     window.addEventListener("pagehide", () => {
         detenido = true;
+        invalidarRuta("");
         clearTimeout(timerDatos);
         clearTimeout(timerImportados);
         clearTimeout(timerBusqueda);

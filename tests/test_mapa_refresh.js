@@ -11,7 +11,10 @@ const inicial = {punto_id: 1, nombre: "Punto", direccion: "Dirección", latitud:
         porcentaje_llenado: 50, ultima_actualizacion: null}]};
 
 class Nodo {
-    constructor() { this.children = []; this.textContent = ""; }
+    constructor() { this.children = []; this.textContent = ""; this.eventos = {}; }
+    addEventListener(nombre, fn) { this.eventos[nombre] = fn; }
+    replaceChildren(...nodos) { this.children = nodos; }
+    get firstElementChild() { return this.children[0]; }
     append(...nodos) { this.children.push(...nodos); }
 }
 
@@ -19,12 +22,13 @@ function montar({leaflet = true} = {}) {
     const campos = {estado: new Nodo(), porcentaje: new Nodo(), fecha: new Nodo()};
     const bloque = {dataset: {contenedorCodigo: "C1"}, hidden: false,
         querySelector: selector => campos[selector.match(/"(.*?)"/)[1]]};
-    const tarjeta = {dataset: {puntoId: "1"}, parentElement: {hidden: false, addEventListener() {}},
+    const compartir = new Nodo();
+    const tarjeta = {querySelector: selector => selector === "[data-compartir-punto]" ? compartir : null, dataset: {puntoId: "1"}, parentElement: {hidden: false, addEventListener() {}},
         querySelectorAll: () => [bloque]};
     const nodos = {
         "mapa-publico": {dataset: {endpoint: "/public/datos"}},
         "datos-mapa-publico": {textContent: JSON.stringify([inicial])},
-        "mapa-aviso": new Nodo(), "estado-filtros-mapa": new Nodo(), "material": {value: "3"}
+        "mapa-aviso": new Nodo(), "estado-filtros-mapa": new Nodo(), "material": {value: "2", selectedOptions: [{textContent: "Vidrio"}]}
     };
     const timers = [], solicitudes = [], marcadores = [], eventos = {};
     const mapa = {
@@ -87,11 +91,11 @@ function montar({leaflet = true} = {}) {
         assert.equal(timers[0].ms, 5000);
         await timers.shift().fn();
     }
-    return {estado, mapa, marcadores, solicitudes, campos, consultar, tarjeta, nodos, timers, eventos};
+    return {estado, mapa, marcadores, solicitudes, campos, consultar, tarjeta, nodos, timers, eventos, compartir};
 }
 
 test("refresca el popup abierto y las tarjetas sin cambiar la vista ni mover coordenadas iguales", async () => {
-    const {mapa, consultar, solicitudes, campos, marcadores, estado, tarjeta, eventos, timers} = montar();
+    const {mapa, consultar, solicitudes, campos, marcadores, estado, tarjeta, eventos, timers, compartir} = montar();
     const marcador = marcadores[0];
     marcador.popup.abierto = true;
     mapa.setView([-40.1, -73.3], 10);
@@ -109,6 +113,8 @@ test("refresca el popup abierto y las tarjetas sin cambiar la vista ni mover coo
     assert.equal(mapa.centrados, 2);
     assert.equal(mapa.desplazamientos, 0);
     assert.equal(marcador.popup.options.autoPan, true);
+    assert.equal(compartir.children.length, 2);
+    assert.equal(new URL(compartir.children[1].href).searchParams.get("destination"), "-39.8,-73.2");
 
     estado.fallar = true;
     await consultar();
@@ -120,6 +126,7 @@ test("refresca el popup abierto y las tarjetas sin cambiar la vista ni mover coo
     await consultar();
     assert.equal(marcador.movimientos, 1);
     assert.deepEqual(Array.from(marcador.posicion), [-39.8, -73.1]);
+    assert.equal(new URL(compartir.children[1].href).searchParams.get("destination"), "-39.8,-73.1");
     assert.equal(mapa.desplazamientos, 0);
     await consultar();
     assert.equal(marcador.movimientos, 1);
@@ -138,11 +145,13 @@ test("refresca el popup abierto y las tarjetas sin cambiar la vista ni mover coo
 });
 
 test("las tarjetas siguen consultando y actualizándose sin Leaflet", async () => {
-    const {nodos, consultar, solicitudes, campos, marcadores} = montar({leaflet: false});
+    const {nodos, consultar, solicitudes, campos, marcadores, compartir} = montar({leaflet: false});
     assert.match(nodos["mapa-aviso"].textContent, /No se pudo cargar el mapa/);
     assert.match(nodos["estado-filtros-mapa"].textContent, /requieren el mapa interactivo/);
     await consultar();
     assert.equal(solicitudes.length, 1);
     assert.equal(campos.porcentaje.textContent, "96.0%");
     assert.equal(marcadores.length, 0);
+    assert.equal(compartir.children.length, 2);
+    assert.equal(new URL(compartir.children[1].href).searchParams.has("origin"), false);
 });
