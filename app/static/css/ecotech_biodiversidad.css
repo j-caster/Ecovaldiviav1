@@ -1,0 +1,31 @@
+/* EcoValdivia V4.1 biodiversidad */
+.eco-v2 .hero-ecovaldivia .eco-hero-photo{width:100%;height:auto;aspect-ratio:12/5;object-fit:contain;object-position:center;display:block;background:#102e24;max-height:none}
+.eco-v2 .eco-fauna-feature{grid-template-columns:minmax(220px,43%) 1fr;align-items:stretch;overflow:hidden;padding:0;gap:0}
+.eco-fauna-feature .eco-fauna-visual{position:relative;padding:0!important;min-width:0;background:#102e24;min-height:220px;display:flex;flex-direction:column;justify-content:stretch}
+.eco-fauna-slides{display:grid;flex:1;min-height:200px;position:relative}
+.eco-fauna-slide{grid-area:1/1;position:relative;margin:0;min-width:0;min-height:210px;overflow:hidden}
+.eco-fauna-feature .eco-fauna-slide img{width:100%;height:100%;min-height:210px;max-height:none;position:absolute;inset:0;object-fit:cover;object-position:center 45%;border-radius:0}
+.eco-fauna-slide figcaption{position:absolute;bottom:0;left:0;right:0;padding:2rem .85rem .65rem;background:linear-gradient(transparent,#102e24e8);color:white;font-size:.86rem;font-weight:700}
+.eco-fauna-slide.is-current{animation:eco-bio-fade .55s ease both}@keyframes eco-bio-fade{from{opacity:.35}to{opacity:1}}
+.eco-fauna-controls{display:flex;gap:.45rem;justify-content:center;background:#102e24;padding:.4rem}
+.eco-fauna-controls button{min-height:44px;min-width:44px;background:#ffffff12;border:1px solid #ffffff45;border-radius:10px;color:white;padding:0 .7rem;font-weight:650}
+.eco-fauna-feature .eco-fauna-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.65rem;padding:1.35rem 1.5rem!important}
+.eco-fauna-copy .btn{min-height:44px;display:inline-flex;align-items:center;max-width:100%;white-space:normal}.eco-fauna-copy p{margin:0}
+.eco-bio-section{margin:2rem 0 2.6rem;padding-top:1.35rem;border-top:1px solid var(--eco-border)}.eco-bio-heading{max-width:65ch}.eco-bio-heading h2{margin:.35rem 0 .65rem}.eco-bio-heading>p:last-child{color:var(--eco-gray)}
+.eco-bio-controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;margin:1rem 0 1.3rem}.eco-bio-controls label{flex:1 1 185px;font-weight:650;color:var(--eco-forest)}.eco-bio-controls select{margin-top:.35rem;min-height:44px}.eco-bio-controls p{margin:0;padding:.65rem 0;color:var(--eco-gray)}
+.eco-bio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}.eco-bio-card{display:flex;flex-direction:column;background:#fffefa;border:1px solid var(--eco-border);border-radius:20px;overflow:hidden;min-width:0}.eco-bio-card>img,.eco-bio-habitat{width:100%;height:190px;object-fit:cover;display:block;background:#dce9dc}.eco-bio-habitat{display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:1.2rem;background:linear-gradient(130deg,#102e24,#31704e);color:white}.eco-bio-habitat span{font-size:.75rem;letter-spacing:.13em;color:#d8ed93}.eco-bio-habitat strong{font-size:1.1rem}.eco-bio-habitat small{color:#dce9dc}.eco-bio-body{padding:1rem 1.15rem;flex:1;min-width:0}.eco-bio-body h3{margin:.6rem 0 .15rem;font-size:1.5rem;font-weight:750;letter-spacing:-.03em}.eco-bio-scientific{font-size:.88rem;color:var(--eco-gray)}.eco-bio-body p,.eco-bio-body dd{font-size:.92rem;line-height:1.55}.eco-bio-body summary{cursor:pointer;min-height:44px;padding:.65rem 0;font-weight:700}.eco-bio-body dt{font-size:.88rem}.eco-bio-body dd{margin-bottom:.55rem}.eco-bio-status{display:inline-block;font-size:.75rem;font-weight:700;padding:.35rem .6rem;border-radius:8px;line-height:1.45}.eco-risk-en{background:#fbe4e2;color:#8b2927}.eco-risk-vu{background:#faecd5;color:#774b17}.eco-risk-nt{background:#f6efcc;color:#685615}.eco-risk-lc{background:#e0efe0;color:#285d3b}.eco-bio-body a{font-size:.87rem}.eco-bio-credits{font-size:.85rem;margin:1rem 0;color:var(--eco-gray)}
+@media(max-width:640px){.eco-v2 .hero-ecovaldivia .eco-hero-photo{aspect-ratio:16/10;object-fit:cover;object-position:52% center;height:auto}.eco-v2 .eco-fauna-feature{grid-template-columns:1fr}.eco-fauna-feature .eco-fauna-visual{min-height:230px}.eco-fauna-copy{padding:1rem!important}.eco-bio-controls p{flex-basis:100%;padding:0}}
+@media(prefers-reduced-motion:reduce){.eco-fauna-slide.is-current{animation:none}}
+
+/* V4.7: contador del carrusel y controles accesibles. */
+.eco-fauna-controls { flex-wrap: wrap; align-items: center; }
+.eco-fauna-position { color: #fff; font-size: .85rem; padding: .3rem .5rem; }
+.eco-fauna-controls button:focus-visible { outline-color: #d8ed93; }
+
+/* Fotos con créditos y estado alternativo si falla el servidor externo. */
+.eco-bio-photo { margin: 0; background: #e4eee0; }
+.eco-bio-photo img { display: block; width: 100%; height: 190px; object-fit: contain; background: #102e24; }
+.eco-bio-photo figcaption { padding: .35rem .75rem; font-size: .76rem; color: var(--eco-gray); line-height: 1.45; overflow-wrap: anywhere; }
+.eco-bio-photo figcaption a { color: var(--eco-forest); text-decoration: underline; }
+.eco-fauna-slide figcaption small { display: block; font-size: .72rem; font-weight: 500; }
+.eco-photo-fallback:not([hidden]) { display: block; padding: .5rem 0; }

@@ -6,45 +6,20 @@
     <div>
         <p class="eyebrow mb-2">Seguimiento operacional</p>
         <h1>Avisos de vecinos</h1>
-        <p>Reportes anónimos de la comunidad sobre basura fuera, daños o mal uso en los puntos. Fechas en hora local de Chile.</p>
+        <p>Reportes anónimos de la comunidad sobre incidencias en puntos convencionales y registrados. Fechas en hora local de Chile.</p>
     </div>
     <a class="btn btn-outline-success" href="{{ url_for('operacion.alertas') }}">{{ icon('alerta') }} Alertas de llenado</a>
 </div>
-<div class="alert-summary {{ 'alert-summary-active' if total_nuevos else '' }} mb-3" role="status">
-    {{ icon('personas') }} <strong>{{ total_nuevos }} {{ 'aviso nuevo' if total_nuevos == 1 else 'avisos nuevos' }}</strong>
-    <span>{{ 'Requieren atención del equipo.' if total_nuevos else 'No hay avisos nuevos pendientes.' }}</span>
-</div>
-<div class="card table-card"><div class="table-responsive">
-<table class="table table-striped align-middle"><caption class="visually-hidden">Reportes ciudadanos y acciones de atención</caption>
-<thead><tr><th>Punto</th><th>Problema</th><th>Comentario</th><th>Recibido</th><th>Situación</th><th>Acción</th></tr></thead>
-<tbody>
-{% for aviso in pagina.items %}
-<tr class="{{ 'alert-active' if aviso.estado == 'NUEVO' else '' }}">
-    <td><strong>{{ aviso.punto.nombre }}</strong><span class="d-block small text-secondary">{{ aviso.punto.direccion }}</span></td>
-    <td><span class="badge material-badge">{{ etiqueta_tipo(aviso.tipo) }}</span></td>
-    <td class="cell-mensaje">{{ aviso.comentario or 'Sin comentario.' }}
-        {% if aviso.foto %}
-        <button type="button" class="btn btn-link p-0 border-0 btn-ver-foto" data-foto-url="{{ url_for('operacion.aviso_foto', aviso_id=aviso.id) }}" aria-label="Ver foto ampliada">
-            <img src="{{ url_for('operacion.aviso_foto', aviso_id=aviso.id) }}" alt="Foto adjunta al aviso" class="img-thumbnail aviso-foto d-block mt-2" loading="lazy">
-            <span class="small text-secondary d-block">{{ icon('camara') }} Ampliar foto</span>
-        </button>
-        {% endif %}
-    </td>
-    <td>{{ aviso.creado_en|fecha_chile }}</td>
-    <td>{% if aviso.estado == 'NUEVO' %}<span class="badge status-badge state-casi">Nuevo</span>{% else %}<span class="badge status-badge state-neutral">Atendido</span>{% endif %}</td>
-    <td class="action-cell">{% if aviso.estado == 'NUEVO' %}
-        <form method="post" action="{{ url_for('operacion.aviso_atendido', aviso_id=aviso.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-success btn-sm">Marcar atendido</button>
-        </form>
-    {% else %}<span class="small text-secondary">Sin acciones pendientes</span>{% endif %}</td>
-</tr>
-{% else %}<tr><td colspan="6">No hay avisos ciudadanos registrados.</td></tr>{% endfor %}
-</tbody></table></div></div>
-<div class="pagination-links">
-{% if pagina.has_prev %}<a href="{{ url_for('operacion.avisos', page=pagina.prev_num) }}">Anterior</a>{% endif %}
-{% if pagina.has_next %}<a href="{{ url_for('operacion.avisos', page=pagina.next_num) }}">Siguiente</a>{% endif %}
-</div>
+<section class="eco-avisos-live mb-3" data-avisos-live data-vista="bandeja"
+    data-endpoint="{{ url_for('operacion.avisos_actualizacion') }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <div><div data-live-status data-live-state="connecting" role="status">Conectando avisos automáticos…</div>
+        <a class="btn btn-outline-success btn-sm" data-live-relogin hidden href="{{ url_for('auth.login') }}">Volver a iniciar sesión</a>
+        <span class="d-block small fw-semibold" data-live-notice role="status" aria-live="polite"></span></div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-live-sound aria-pressed="false">Activar sonido</button>
+    </div>
+    <div data-live-content>{% include 'operacion/_avisos_bandeja.html' %}</div>
+</section>
 
 <div class="modal fade" id="modal-foto-aviso" tabindex="-1" aria-labelledby="foto-aviso-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -63,4 +38,5 @@
 
 {% block scripts_extra %}
 <script src="{{ url_for('static', filename='js/aviso_foto.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/avisos_live.js') }}" defer></script>
 {% endblock %}

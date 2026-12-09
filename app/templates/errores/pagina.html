@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ codigo }} · EcoValdivia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ecotech_error.css') }}">
+</head>
+<body>
+<main class="eco-error" aria-labelledby="error-titulo">
+    <a class="error-brand" href="{{ url_for('public.index') }}"><img src="{{ url_for('static', filename='img/ecotech/logo-ecovaldivia.png') }}" width="48" height="48" alt="">EcoValdivia</a>
+    <svg class="error-forest" viewBox="0 0 320 150" aria-hidden="true" focusable="false">
+        <path d="M0 128Q75 79 160 122T320 110V150H0Z" fill="#c5dec8"/>
+        <path d="M0 143Q70 111 134 134T320 129V150H0Z" fill="#8fb8ad"/>
+        <g fill="#31704e"><path d="M40 10 10 83H30L4 112H76L51 83H70Z"/><path d="M278 4 247 76H264L239 108H316L292 76H310Z"/></g>
+        <g fill="#92714c"><rect x="34" y="111" width="11" height="20" rx="2"/><rect x="273" y="106" width="11" height="24" rx="2"/></g>
+        <g fill="#a17a53"><ellipse cx="148" cy="99" rx="38" ry="24"/><path d="M170 91Q173 61 195 65L209 90 182 105Z"/><ellipse cx="202" cy="76" rx="22" ry="15"/><ellipse cx="187" cy="58" rx="8" ry="16" transform="rotate(-25 187 58)"/><ellipse cx="207" cy="57" rx="8" ry="15" transform="rotate(24 207 57)"/><path d="M123 111h9v22h-9zM152 111h9v22h-9zM172 105h9v28h-9z"/></g>
+        <circle cx="209" cy="72" r="3" fill="#102e24"/><ellipse cx="221" cy="81" rx="5" ry="3" fill="#102e24"/>
+    </svg>
+    <p class="error-code">{{ codigo }}</p>
+    <h1 id="error-titulo">{{ titulo }}</h1>
+    <p>{{ mensaje }}</p>
+    <a class="error-button" href="{{ url_for('public.index') }}">Volver al inicio</a>
+    {% if codigo == 403 %}<a class="error-link" href="{{ url_for('auth.login') }}">Ir al inicio de sesión</a>{% endif %}
+    <small>Juntos por una Valdivia más sustentable.</small>
+</main>
+</body>
+</html>

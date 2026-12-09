@@ -7,3 +7,31 @@ instance/
 secrets*
 serviceAccountKey.json
 legacy_reference/
+# Variables de entorno privadas
+.env.*
+!.env.example
+
+# Bases de datos y respaldos
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.bak
+*.backup
+
+# Claves privadas y certificados
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Registros y cache de herramientas
+*.log
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

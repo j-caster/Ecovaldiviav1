@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Formulario vencido · EcoValdivia{% endblock %}
+{% block content %}
+<section class="eco-security-error card mx-auto my-4" aria-labelledby="security-title">
+    <div class="card-body p-4 p-md-5">
+        <p class="eyebrow">Seguridad de EcoValdivia</p>
+        <div class="eco-security-symbol" aria-hidden="true">!</div>
+        <h1 id="security-title" class="h3 mt-3">Tu formulario ha vencido o no es válido</h1>
+        <p>Por seguridad, no ejecutamos la acción solicitada. Esto puede ocurrir después de reiniciar el servidor o al usar una pestaña antigua.</p>
+        <p>Abre una página actualizada e inicia sesión si es necesario. Los datos ya guardados no se eliminan.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            {% if current_user.is_authenticated %}
+            <a class="btn btn-success" href="{{ url_for('auth.panel') }}">Volver al panel</a>
+            {% else %}
+            <a class="btn btn-success" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('public.index') }}">Volver al inicio</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

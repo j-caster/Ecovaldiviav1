@@ -19,6 +19,7 @@ class Nodo {
     children = [];
     eventos = {};
     atributos = {};
+    dataset = {};
     textContent = "";
     value = "";
     disabled = false;
@@ -81,6 +82,9 @@ function montar({fallos = 0, puntos = registros, material = null} = {}) {
         "datos-mapa-publico": {textContent: "[]"},
         "mapa-aviso": new Nodo("p"), "estado-filtros-mapa": new Nodo("p"),
         "ubicar-mas-cercano": new Nodo("button"), "reintentar-puntos-mapa": new Nodo("button"),
+        "eco-ruta-resultados": new Nodo("ol"), "eco-ruta-estado": new Nodo("p"),
+        "eco-ruta-limpiar": new Nodo("button"), "eco-ruta-modo": new Nodo("select"),
+        "eco-ruta-prioridad": new Nodo("select"),
         "lista-puntos-ecovaldivia": new Nodo("div"),
         "panel-puntos-vacio": new Nodo("div"),
         "panel-puntos-estado": new Nodo("p"),
@@ -88,9 +92,10 @@ function montar({fallos = 0, puntos = registros, material = null} = {}) {
         "buscar-punto": new Nodo("input"),
         "material": material ? {value: String(material.valor), selectedOptions: [{textContent: material.nombre}]} : null
     };
-    const estado = {fallos, posicion: null, errorGeolocalizacion: null};
+    const estado = {fallos, posicion: null, errorGeolocalizacion: null, peticionesUbicacion: 0};
     const contexto = {L, URL, URLSearchParams, AbortController,
         navigator: {geolocation: {getCurrentPosition(bien, error) {
+            estado.peticionesUbicacion++;
             if (estado.errorGeolocalizacion) error(estado.errorGeolocalizacion);
             else bien({coords: estado.posicion});
         }}},
@@ -208,27 +213,57 @@ test("los seis grupos con coordenadas coincidentes conservan todos sus registros
     assert.equal(representados(capas), 181);
 });
 
-test("la geolocalización usa el filtro activo y abre únicamente el registro más cercano del grupo coincidente", async () => {
-    const {mapa, filtros, nodos, estado} = montar();
+test("la geolocalización respeta el filtro, sugiere destinos sin mover el mapa y solo abre el elegido", async () => {
+    const {mapa, filtros, nodos, estado, solicitudes} = montar();
     await siguienteTurno();
     const boton = nodos["ubicar-mas-cercano"];
+    const resultados = nodos["eco-ruta-resultados"];
+    const zoomInicial = mapa.zoom;
+    const centroInicial = mapa.centro;
+    const solicitudesIniciales = solicitudes.slice();
     filtros.neumaticos.click();
     estado.posicion = {latitude: -39.808188, longitude: -73.262742};
     boton.click();
+    assert.equal(estado.peticionesUbicacion, 1);
+    assert.equal(resultados.children.length, 1);
+    assert.match(resultados.children[0].children[0].textContent, /Parque Harnecker/);
+    assert.equal(mapa.zoom, zoomInicial);
+    assert.equal(mapa.centro, centroInicial);
+    assert.equal(mapa.popup, null);
+    assert.equal(boton.disabled, false);
+    const enlace = resultados.children[0].children.find(n => n.tag === "a");
+    const url = new URL(enlace.href);
+    assert.equal(url.origin, "https://www.google.com");
+    const destino = registros.find(p => /Neumáticos.*Parque Harnecker/.test(p.nombre));
+    assert.equal(url.searchParams.get("destination"), `${destino.latitud},${destino.longitud}`);
+    assert.equal(url.searchParams.has("origin"), false);
+    assert.deepEqual([...url.searchParams.keys()].sort(), ["api", "destination", "travelmode"]);
+    nodos["eco-ruta-modo"].value = "bicycling";
+    enlace.click();
+    assert.equal(new URL(enlace.href).searchParams.get("travelmode"), "bicycling");
+    assert.deepEqual(solicitudes, solicitudesIniciales);
+    resultados.children[0].children.find(n => n.tag === "button").click();
     assert.equal(mapa.zoom, 16);
     assert.match(mapa.popup.opciones.title, /Parque Harnecker/);
-    assert.equal(boton.disabled, false);
 
     filtros.vidrio.click();
+    assert.equal(resultados.children.length, 0);
     boton.click();
+    assert.equal(estado.peticionesUbicacion, 2);
+    assert.equal(resultados.children.length, 3);
+    assert.ok(resultados.children.every(fila => /^Vidrio/.test(fila.children[0].textContent)));
+    assert.match(resultados.children[0].children[0].textContent, /F3499/);
+    resultados.children[0].children.find(n => n.tag === "button").click();
     assert.deepEqual(Array.from(mapa.popup.posicion), [-39.808188, -73.262742]);
     const detalles = mapa.popup.popup.contenido.children.filter(nodo => nodo.tag === "details");
     assert.equal(detalles.filter(detalle => detalle.open).length, 1);
     assert.match(detalles.find(detalle => detalle.open).children[0].textContent, /F3499/);
     estado.errorGeolocalizacion = {code: 1};
     boton.click();
-    assert.match(nodos["mapa-aviso"].textContent, /No autorizaste/);
+    assert.match(nodos["eco-ruta-estado"].textContent, /No autorizaste/);
+    assert.equal(resultados.children.length, 0);
     assert.equal(boton.disabled, false);
+    assert.deepEqual(solicitudes, solicitudesIniciales);
 });
 
 test("las fichas convencionales replican el formato de las tarjetas de la app y parten ocultas", async () => {
@@ -277,9 +312,12 @@ test("los filtros de categoría del mapa siguen filtrando los marcadores convenc
     await siguienteTurno();
     filtros.vidrio.click();
     assert.equal(representados(capas), 51);
-    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "0");
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "51");
+    const visibles = nodos["lista-puntos-ecovaldivia"].children.filter(n => !n.hidden);
+    assert.deepEqual(visibles.map(n => n.children[0].children[0].children[0].textContent).sort(), nombresPorMaterial("vidrio"));
     filtros.vidrio.click();
     assert.equal(representados(capas), 181);
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "0");
 });
 
 function normalizar(valor) {
@@ -343,19 +381,43 @@ test("el selector de material filtra también las fichas de los puntos limpios",
         /Ningún punto coincide con «picarte» y el material «Vidrio»/);
 });
 
-test("el popup convencional muestra solo los campos esenciales ya usados por la app", async () => {
+test("el popup convencional conserva los campos esenciales y ofrece enlaces seguros de destino", async () => {
     const {mapa, capas} = montar();
     await siguienteTurno();
     mapa.setView(mapa.centro, 16);
     const capa = [...capas].find(candidata => candidata.opciones.icon.className === "punto-importado-icono");
     const [tipo, titulo, ubicacion, materiales, categoria] = capa.popup.contenido.children;
-    assert.equal(capa.popup.contenido.children.length, 5);
+    assert.equal(capa.popup.contenido.children.length, 8);
+    const reporte = capa.popup.contenido.children[5];
+    assert.equal(reporte.tag, "button");
+    assert.equal(reporte.textContent, "Reportar un problema");
+    assert.equal(reporte.dataset.puntoNombre, titulo.textContent);
+    assert.ok(registros.some(p => "conv:" + p.id_convencional === reporte.dataset.puntoId));
     assert.equal(tipo.textContent, "Punto limpio convencional");
     assert.equal(titulo.textContent, capa.opciones.title);
     assert.ok(ubicacion.textContent.length > 0);
     assert.match(materiales.textContent, /^Materiales: /);
     assert.match(categoria.textContent, /^Categoría: /);
-    for (const nodo of capa.popup.contenido.children) {
+    const [compartir, ruta] = capa.popup.contenido.children.slice(6);
+    const punto = registros.find(p => p.nombre === titulo.textContent);
+    const whatsapp = new URL(compartir.href);
+    assert.equal(whatsapp.origin, "https://wa.me");
+    assert.match(whatsapp.searchParams.get("text"), /Ubicación registrada/);
+    assert.ok(whatsapp.searchParams.get("text").includes(punto.nombre));
+    const osm = new URL(whatsapp.searchParams.get("text").split(": ").at(-1));
+    assert.equal(osm.origin, "https://www.openstreetmap.org");
+    assert.equal(osm.searchParams.get("mlat"), String(punto.latitud));
+    assert.equal(osm.searchParams.get("mlon"), String(punto.longitud));
+    const maps = new URL(ruta.href);
+    assert.equal(maps.origin, "https://www.google.com");
+    assert.equal(maps.searchParams.get("destination"), `${punto.latitud},${punto.longitud}`);
+    assert.equal(maps.searchParams.has("origin"), false);
+    for (const enlace of [compartir, ruta]) {
+        assert.equal(enlace.tag, "a");
+        assert.equal(enlace.target, "_blank");
+        assert.equal(enlace.rel, "noopener noreferrer");
+    }
+    for (const nodo of capa.popup.contenido.children.slice(0, 6)) {
         assert.doesNotMatch(nodo.textContent, /Coordenadas|Google Maps|Convenio|Administración|Folio|^N°|^ID /);
     }
 });
@@ -388,4 +450,20 @@ test("el fallo permanente se informa tras tres intentos y permite recuperación 
     assert.equal(boton.hidden, true);
     assert.equal(solicitudes.length, 4);
     assert.equal(representados(capas), 181);
+});
+
+
+test("todos los puntos convencionales tienen un botón con identificador persistente", async () => {
+    const {nodos} = montar();
+    await siguienteTurno();
+    const lista = nodos["lista-puntos-ecovaldivia"];
+    assert.equal(lista.children.length, registros.length);
+    const ids = lista.children.map((envoltorio, i) => {
+        const cuerpo = envoltorio.children[0].children[0];
+        const boton = cuerpo.children.find(n => n.tag === "button" && n.className.includes("btn-avisar-problema"));
+        assert.ok(boton);
+        assert.equal(boton.dataset.puntoId, "conv:" + registros[i].id_convencional);
+        return boton.dataset.puntoId;
+    });
+    assert.equal(new Set(ids).size, registros.length);
 });

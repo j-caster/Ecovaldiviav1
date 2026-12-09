@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from '_visual.html' import icon, badge, progress %}
 {% block title %}Panel privado · EcoValdivia{% endblock %}
+{% block body_class %}eco-operator{% endblock %}
 {% block content %}
 <div class="page-heading">
 <div><p class="eyebrow mb-2">Operaciones · {{ current_user.rol }}</p><h1>Panel operacional</h1><p>Hola, {{ current_user.nombre }}. Así están los contenedores de nuestra ciudad.</p></div>
@@ -39,33 +40,15 @@
 </section>
 {% endif %}
 {% set cantidad_alertas = contenedores|selectattr('alerta')|list|length %}
-<section class="card mb-4">
-    <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <div>
-                <h2 class="h5 mb-1">{{ icon('personas') }} Avisos de vecinos</h2>
-                <p class="small text-secondary mb-0">Reportes anónimos de la comunidad sobre basura fuera, daños o mal uso en los puntos.</p>
-            </div>
-            <a class="btn btn-outline-success btn-sm" href="{{ url_for('operacion.avisos') }}">Ver todos ({{ total_avisos_nuevos }} nuevos)</a>
-        </div>
-        {% if avisos_nuevos %}
-        <ul class="list-group list-group-flush">
-            {% for aviso in avisos_nuevos %}
-            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 px-0">
-                <div>
-                    <span class="badge material-badge">{{ etiqueta_tipo(aviso.tipo) }}</span>
-                    <strong class="ms-1">{{ aviso.punto.nombre }}</strong>
-                    <span class="small text-secondary ms-2">{{ aviso.creado_en|fecha_chile }}</span>
-                    {% if aviso.comentario %}<span class="d-block small text-secondary mt-1">{{ aviso.comentario }}</span>{% endif %}
-                    {% if aviso.foto %}<span class="small text-secondary">{{ icon('camara') }} con foto</span>{% endif %}
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <p class="mb-0 text-secondary">No hay avisos nuevos de la comunidad.</p>
-        {% endif %}
+<section class="eco-avisos-live mb-3" data-avisos-live data-vista="panel"
+    data-endpoint="{{ url_for('operacion.avisos_actualizacion') }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <div><div data-live-status data-live-state="connecting" role="status">Conectando avisos automáticos…</div>
+        <a class="btn btn-outline-success btn-sm" data-live-relogin hidden href="{{ url_for('auth.login') }}">Volver a iniciar sesión</a>
+        <span class="d-block small fw-semibold" data-live-notice role="status" aria-live="polite"></span></div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-live-sound aria-pressed="false">Activar sonido</button>
     </div>
+    <div data-live-content>{% include 'operacion/_avisos_panel.html' %}</div>
 </section>
 <div id="panel-alertas-aviso" class="alert-summary {{ 'alert-summary-active' if cantidad_alertas else '' }} mb-4" role="status" aria-live="polite">
     {{ icon('alerta') }}
@@ -81,7 +64,7 @@
 <section id="panel-operacional" class="mt-4" data-endpoint="{{ url_for('auth.panel_datos') }}" data-intervalo="{{ intervalo_panel_ms }}">
     <h2 class="h4">Contenedores</h2>
     <p id="panel-actualizacion" class="text-secondary" role="status">Actualización automática cada {{ intervalo_panel_ms // 1000 }} segundos. Fechas en hora local de Chile.</p>
-    <div class="card table-card"><div class="table-responsive">
+    <p class="eco-table-hint">Desliza la tabla horizontalmente para consultar todos los datos.</p><div class="card table-card"><div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de contenedores, desplazamiento horizontal">
     <table class="table table-striped align-middle"><caption class="visually-hidden">Estado actual de los contenedores; actualización automática</caption>
         <thead><tr><th>Código</th><th>Punto</th><th>Porcentaje</th><th>Estado</th><th>Modo</th><th>Compuerta</th><th>Última actualización</th><th>Alerta activa</th><th>Conectividad</th></tr></thead>
         <tbody id="panel-contenedores">
@@ -114,6 +97,7 @@
 </div>
 {% endif %}
 <script src="{{ url_for('static', filename='js/panel.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/avisos_live.js') }}" defer></script>
 {% if camara %}
 <script src="{{ url_for('static', filename='js/camara.js') }}" defer></script>
 {% endif %}

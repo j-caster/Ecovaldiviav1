@@ -2,23 +2,27 @@
 {% from '_visual.html' import icon, progress, icono_material %}
 
 {% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ecotech_biodiversidad.css') }}">
 {# Leaflet 1.9.4 servido localmente desde static/vendor/leaflet #}
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mapa_publico.css') }}">
 {% endblock %}
 
+{% block body_class %}eco-v2{% endblock %}
 {% block content %}
 
+<div class="eco-view" data-eco-view="inicio" id="inicio" tabindex="-1">
 <section class="hero-ecovaldivia">
+    <img class="eco-hero-photo" src="{{ url_for('static', filename='img/ecotech/biodiversidad/valdivia-portada.jpg') }}" alt="Vista aérea panorámica de Valdivia" width="1200" height="500" fetchpriority="high">
     <div class="container hero-inner">
         <div class="hero-copy">
             <p class="eyebrow">Reciclar conecta nuestra ciudad</p>
-            <h1>EcoValdivia</h1>
-            <p class="hero-lead">Un pequeño gesto. Una ciudad más verde.</p>
+            <h1>El futuro de Valdivia está en nuestras manos.</h1>
+            <p class="hero-lead">Naturaleza, comunidad y tecnología.</p>
             <p class="hero-text">Encuentra puntos de reciclaje, consulta su estado en tiempo real y contribuye a una Valdivia más limpia y sustentable.</p>
             <div class="hero-actions">
-                <a class="btn btn-lime" href="#mapa-titulo">{{ icon('ubicacion') }} Ver puntos en el mapa</a>
-                <a class="btn btn-ghost" href="#aprendamos">{{ icon('libro') }} Aprender a reciclar</a>
+                <a class="btn btn-lime" href="#mapa-titulo">{{ icon('ubicacion') }} Encuentra dónde reciclar</a>
+                <a class="btn btn-ghost" href="#impacto">{{ icon('hoja') }} Descubre tu impacto</a>
             </div>
             <div class="hero-benefits">
                 <span>{{ icon('hoja') }} Ciudad más limpia</span>
@@ -47,9 +51,56 @@
     <p class="material-strip-note">{{ icon('flecha') }} <a href="#aprendamos">Conoce qué sí y qué no se recicla</a></p>
 </section>
 
+<section id="buscar-puntos" class="eco-section eco-materials-section" aria-labelledby="eco-material-title">
+    <p class="eco-kicker">01 / Encuentra tu punto</p>
+    <h2 id="eco-material-title">¿Qué quieres reciclar?</h2>
+    <p class="eco-intro">Elige un material registrado para encontrar dónde llevarlo.</p>
+    {% set ejemplos = {
+        'carton': ('carton', 'Limpio, seco y sin grasa.', 'Cajas de cereales, cajas de despacho de Lider y cajas de zapatos.'),
+        'aluminio': ('aluminio', 'Latas de bebidas vacías y limpias.', 'Latas de Coca-Cola, Sprite o Kem, si son de aluminio.'),
+        'laton': ('metal', 'Confirma qué metal acepta el punto.', 'Latas de atún San José y conservas: suelen ser de acero u hojalata, no latón.'),
+        'metal': ('metal', 'Confirma qué metal acepta el punto.', 'Latas de conservas, según su composición.'),
+        'pet': ('pet', 'Botellas con el símbolo PET 1.', 'Botellas de Cachantun, Vital y bebidas con código 1.'),
+        'hdpe': ('hdpe', 'Envases con el símbolo 2.', 'Botellas de detergente OMO o cloro Clorox, si indican HDPE 2.'),
+        'tetra': ('tetra', 'Envases multicapa limpios y escurridos.', 'Cajas de leche Colun o Soprole y jugos Watts, en formato multicapa.'),
+        'vidrio': ('vidrio', 'Botellas y frascos de envases.', 'Frascos de mermelada Watts y botellas de jugo en vidrio.')
+    } %}
+    <div class="eco-material-grid">
+        {% for material in materiales %}
+        {% set n = material.nombre|lower %}
+        {% set art = 'tetra' if 'tetra' in n or 'líquido' in n or 'liquido' in n or 'multicapa' in n else 'vidrio' if 'vidrio' in n else 'carton' if 'cartón' in n or 'carton' in n or 'papel' in n else 'laton' if 'latón' in n or 'laton' in n else 'aluminio' if 'aluminio' in n else 'metal' if 'lata' in n or 'hojalata' in n or 'acero' in n or 'metal' in n else 'hdpe' if 'adpe' in n or 'hdpe' in n or 'pead' in n or 'tipo 2' in n else 'pet' if 'pet' in n or 'tipo 1' in n else 'otro' %}
+        {% set ficha = ejemplos.get(art) %}
+        <a class="eco-material" href="{{ url_for('public.index', material=material.id) }}#mapa-titulo" {% if material.id == material_id %}aria-current="true"{% endif %}>
+            {% if ficha %}<img src="{{ url_for('static', filename='img/ecotech/materiales/' ~ ficha[0] ~ '.webp') }}" alt="" width="683" height="512" loading="lazy">
+            {% else %}<img src="{{ url_for('static', filename='img/ecotech/otro.svg') }}" alt="" width="160" height="120" loading="lazy">{% endif %}
+            <span class="eco-material-name">{{ material.nombre }}</span>
+            <span class="eco-material-prep">{{ ficha[1] if ficha else 'Consulta las indicaciones del punto.' }}</span>
+            {% if ficha %}<span class="eco-material-examples"><strong>Ejemplos en Chile</strong><span>{{ ficha[2] }}</span></span>{% endif %}
+            <small class="eco-material-link">Consultar puntos ↗</small>
+        </a>
+        {% else %}<p>No hay materiales registrados por el momento.</p>{% endfor %}
+    </div>
+    <p class="eco-disclaimer">Ejemplos orientativos, no certifican el material ni la recepción de una marca. Verifica el envase y las indicaciones del punto.</p>
+</section>
+<section class="eco-home-links" aria-label="Explora EcoValdivia">
+      <a class="eco-shortcut" href="#mapa-titulo"><span>{{ icon('ubicacion') }}</span><div><strong>Encuentra tu punto limpio</strong><small>Explorar mapa y disponibilidad →</small></div></a>
+      <a class="eco-shortcut" href="#desafio"><span>{{ icon('libro') }}</span><div><strong>EcoValdivia Arcade</strong><small>Jugar y aprender →</small></div></a>
+    </section>
+    <section class="eco-home-impact eco-fauna-feature" aria-labelledby="eco-fauna-heading"><div class="eco-fauna-visual"><div class="eco-fauna-slides" id="eco-fauna-slides"><figure class="eco-fauna-slide is-current" ><img src="{{ url_for('static', filename='img/ecotech/biodiversidad/pudu.jpg') }}" alt="Pudú" width="640" height="480" loading="lazy"><figcaption>Pudú · Vulnerable</figcaption></figure><figure class="eco-fauna-slide" hidden><img src="{{ url_for('static', filename='img/ecotech/biodiversidad/monito.jpg') }}" alt="Monito del monte" width="640" height="480" loading="lazy"><figcaption>Monito del monte · Casi amenazada</figcaption></figure><figure class="eco-fauna-slide" hidden><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Lontra_provocax_73250032.jpg" alt="Huillín" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption>Huillín · En peligro<small>Henrik Kibak · CC BY 4.0</small><span class="eco-photo-fallback" hidden>Foto no disponible</span></figcaption></figure><figure class="eco-fauna-slide" hidden><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cygnus_melancoryphus_en_Castro_01.jpg/960px-Cygnus_melancoryphus_en_Castro_01.jpg" alt="Cisne de cuello negro" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption>Cisne de cuello negro · En peligro · clasificación regional<small>Draceane · CC BY-SA 4.0</small><span class="eco-photo-fallback" hidden>Foto no disponible</span></figcaption></figure><figure class="eco-fauna-slide" hidden><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Ranita_de_Darwin_%28Rhinoderma_darwinii%29.png/960px-Ranita_de_Darwin_%28Rhinoderma_darwinii%29.png" alt="Ranita de Darwin del sur" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption>Ranita de Darwin del sur · En peligro<small>Ong ranita · CC BY-SA 4.0</small><span class="eco-photo-fallback" hidden>Foto no disponible</span></figcaption></figure><figure class="eco-fauna-slide" hidden><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Scelorchilus_rubecula%2C_Chile.jpg/960px-Scelorchilus_rubecula%2C_Chile.jpg" alt="Chucao" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption>Chucao · Preocupación menor<small>Jason Hollinger · CC BY 2.0</small><span class="eco-photo-fallback" hidden>Foto no disponible</span></figcaption></figure></div><div class="eco-fauna-controls" aria-label="Controles del carrusel"><button type="button" id="eco-fauna-prev" aria-label="Foto anterior">‹</button><button type="button" id="eco-fauna-pause" aria-pressed="false">Pausar</button><button type="button" id="eco-fauna-next" aria-label="Foto siguiente">›</button><span id="eco-fauna-position" class="eco-fauna-position" aria-label="Posición en el carrusel">1 / 6</span></div></div><div class="eco-fauna-copy"><p class="eco-kicker">Naturaleza y comunidad</p><h2 id="eco-fauna-heading">Protejamos nuestro hogar.</h2><p>Descubre las especies que hacen único al bosque valdiviano. Las fotos nuevas son de Wikimedia Commons; consulta sus créditos en Impacto.</p><a class="btn btn-outline-success" href="#impacto">Explorar biodiversidad →</a></div></section>
+
+</div>
+<div class="eco-view" data-eco-view="mapa" tabindex="-1">
 <section class="card filter-card" aria-label="Filtrar puntos de reciclaje">
 <div class="card-body">
-<form method="get" action="{{ url_for('public.index') }}" class="public-filter" role="search">
+<form method="get" action="{{ url_for('public.index') }}#mapa-titulo" class="public-filter eco-filtro-integrado" role="search">
+    <div class="public-filter-field">
+        <label for="tipo-punto" class="form-label mb-0">Tipo de punto</label>
+        <select name="tipo" id="tipo-punto" class="form-select">
+            <option value="todos">Todos los puntos</option>
+            <option value="convencional" {% if request.args.get('tipo') == 'convencional' %}selected{% endif %}>Convencionales</option>
+            <option value="inteligente" {% if request.args.get('tipo') == 'inteligente' %}selected{% endif %}>Inteligentes</option>
+        </select>
+    </div>
     <div class="public-filter-field">
         <label for="material" class="form-label mb-0">Filtrar por material</label>
         <select name="material" id="material" class="form-select">
@@ -66,18 +117,52 @@
     </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-success">Filtrar</button>
-        <a href="{{ url_for('public.index') }}" class="btn btn-outline-secondary">Limpiar</a>
+        <a href="{{ url_for('public.index') }}#mapa-titulo" class="btn btn-outline-secondary">Limpiar</a>
     </div>
+</form>
+<form id="eco-residuo-form" class="eco-residuo-form" role="search" aria-label="Buscar por residuo">
+    <div class="eco-residuo-field">
+        <label for="eco-residuo" class="form-label mb-0">¿Qué quieres reciclar?</label>
+        <input type="search" id="eco-residuo" class="form-control" list="eco-residuo-sugerencias" maxlength="100" placeholder="Ej.: botella de agua, caja de leche, pilas" autocomplete="off" aria-describedby="eco-residuo-ayuda eco-residuo-estado">
+        <datalist id="eco-residuo-sugerencias">
+            <option value="Botella de vidrio"></option><option value="Botella de agua"></option>
+            <option value="Lata de bebida"></option><option value="Caja de cartón"></option>
+            <option value="Envase de detergente"></option><option value="Caja de leche"></option>
+            <option value="Lata de conserva"></option><option value="Pilas"></option>
+            <option value="Aceite de cocina"></option><option value="Neumáticos"></option>
+        </datalist>
+    </div>
+    <button type="submit" class="btn btn-success">Buscar residuo</button>
+    <button type="button" id="eco-residuo-limpiar" class="btn btn-outline-secondary" hidden>Quitar residuo</button>
+    <p id="eco-residuo-ayuda" class="small text-secondary mb-0">Identifica materiales mediante un diccionario local. Se combina con los filtros de arriba; no confirma capacidad ni horarios.</p>
+    <p id="eco-residuo-estado" class="small mb-0" role="status" aria-live="polite"></p>
 </form>
 </div></section>
 
 {% if error_filtro %}
 <p class="alert alert-warning" role="alert">{{ error_filtro }}</p>
 {% elif not puntos %}
-<p class="alert alert-info" role="status">{% if busqueda %}No hay puntos de EcoValdivia que coincidan con «{{ busqueda }}».{% elif material_id %}No hay puntos activos que acepten el material seleccionado.{% else %}No hay puntos de reciclaje activos disponibles.{% endif %}</p>
+<p class="alert alert-info" role="status">{% if busqueda %}No hay puntos inteligentes que coincidan con «{{ busqueda }}».{% elif material_id %}No hay puntos activos de tipo inteligente que acepten el material seleccionado.{% else %}No hay puntos activos de tipo inteligente disponibles.{% endif %}</p>
 {% endif %}
 
 <p class="demo-note">{{ icon('escudo') }} Los puntos identificados como demostración contienen ubicaciones, horarios y estados ilustrativos; no son información oficial.</p>
+
+<section class="eco-ruta" aria-labelledby="eco-ruta-titulo">
+    <h3 id="eco-ruta-titulo" class="h5">Asistente de rutas</h3>
+    <p class="small text-secondary">Aplica primero los filtros de material o residuo. Buscaremos hasta tres destinos compatibles por distancia aproximada en línea recta y estado registrado.</p>
+    <div class="eco-ruta-controles">
+        <label for="eco-ruta-modo">Transporte<select id="eco-ruta-modo" class="form-select"><option value="walking">A pie</option><option value="bicycling">Bicicleta</option><option value="driving">Auto</option></select></label>
+        <label for="eco-ruta-prioridad">Prioridad<select id="eco-ruta-prioridad" class="form-select"><option value="cercania">Más cercano</option><option value="capacidad">Capacidad reciente</option></select></label>
+        <button type="button" id="ubicar-mas-cercano" class="btn btn-success" disabled>{{ icon('ubicacion') }} Buscar desde mi ubicación</button>
+        <button type="button" id="eco-ruta-limpiar" class="btn btn-outline-secondary" hidden>Quitar resultados</button>
+    </div>
+    <p class="small text-secondary mb-1">EcoValdivia solicita una ubicación por búsqueda y calcula la distancia en tu navegador. No guarda ni envía tus coordenadas al servidor. Puedes elegir un punto del mapa sin usar ubicación.</p>
+    <details class="eco-ruta-privacidad"><summary>Privacidad y rutas externas</summary>
+        <p class="small text-secondary mb-1">Al abrir una ruta externa, Google Maps recibe el destino y transporte, no el origen obtenido por EcoValdivia. Allí podrás ingresar tu dirección manualmente o autorizar su propia ubicación. Se aplican sus condiciones y privacidad.</p>
+    </details>
+    <p id="eco-ruta-estado" class="small mb-1" role="status" aria-live="polite"></p>
+    <ol id="eco-ruta-resultados" class="eco-ruta-resultados" aria-label="Destinos sugeridos"></ol>
+</section>
 
 <div class="row g-4 public-layout">
 <div class="col-12 col-xl-8 public-map-column">
@@ -89,7 +174,7 @@
     </div></div>
     <p id="mapa-aviso" class="small text-secondary" role="status"></p>
     <div class="mapa-controles" aria-label="Filtros y ubicación del mapa">
-        <div class="mapa-filtros" aria-label="Filtrar puntos convencionales por material">
+        <div class="mapa-filtros" id="filtros-convencionales" aria-label="Filtrar puntos convencionales por material">
             <button type="button" class="mapa-filtro" data-filtro-mapa="vidrio" aria-pressed="false"><span class="mapa-filtro-icono vidrio">V</span>Vidrio</button>
             <button type="button" class="mapa-filtro" data-filtro-mapa="pilas" aria-pressed="false"><span class="mapa-filtro-icono pilas">P</span>Pilas</button>
             <button type="button" class="mapa-filtro" data-filtro-mapa="aluminio" aria-pressed="false"><span class="mapa-filtro-icono aluminio">A</span>Aluminio</button>
@@ -97,7 +182,6 @@
             <button type="button" class="mapa-filtro" data-filtro-mapa="aceite" aria-pressed="false"><span class="mapa-filtro-icono aceite">O</span>Aceite de cocina</button>
             <button type="button" class="mapa-filtro" data-filtro-mapa="neumaticos" aria-pressed="false"><span class="mapa-filtro-icono neumaticos">N</span>Neumáticos</button>
         </div>
-        <button type="button" id="ubicar-mas-cercano" class="btn btn-success btn-sm mapa-ubicacion">{{ icon('ubicacion') }} Punto más cercano</button>
     </div>
     <p id="estado-filtros-mapa" class="small text-secondary mapa-estado-filtros" role="status">Cargando puntos convencionales…</p>
     <button type="button" id="reintentar-puntos-mapa" class="btn btn-outline-secondary btn-sm mb-2" hidden>Reintentar carga de puntos</button>
@@ -118,11 +202,11 @@
 <script id="datos-mapa-publico" type="application/json">{{ puntos_mapa|tojson }}</script>
 
 <aside class="col-12 col-xl-4 public-points-column" aria-label="Fichas de puntos de reciclaje">
-<div class="point-list-heading"><h2 class="h5 mb-0">Puntos de reciclaje</h2><span id="contador-puntos-ecovaldivia" class="badge counter-badge" aria-label="{{ puntos|length }} resultados">{{ puntos|length }}</span></div>
+<div class="point-list-heading" id="lista-puntos"><h2 class="h5 mb-0">Puntos de reciclaje</h2><span id="contador-puntos-ecovaldivia" class="badge counter-badge" aria-label="{{ puntos|length }} resultados">{{ puntos|length }}</span></div>
 <p id="panel-puntos-estado" class="small text-secondary panel-status" role="status" hidden></p>
 <div id="panel-puntos-vacio" class="panel-hint">
     <p class="mb-1">Selecciona un punto en el mapa para ver su ficha.</p>
-    <p class="small text-secondary mb-0">También puedes buscar por nombre o dirección, o filtrar por material.</p>
+    <p class="small text-secondary mb-0">También puedes buscar por nombre o dirección, o filtrar por tipo de punto y material.</p>
 </div>
 <div id="lista-puntos-ecovaldivia" class="point-list">
 {% for punto in puntos %}
@@ -165,6 +249,7 @@
                 {% else %}<p>Sin contenedores activos registrados.</p>{% endfor %}
                 <button type="button" class="btn btn-outline-success btn-sm w-100 btn-avisar-problema"
                         data-punto-id="{{ punto.id }}" data-punto-nombre="{{ punto.nombre }}">{{ icon('alerta') }} Avisar un problema en este punto</button>
+                <div data-compartir-punto></div>
             </div>
         </article>
     </div>
@@ -173,6 +258,9 @@
 <noscript><p class="small text-secondary">Activa JavaScript para consultar la ficha de cada punto.</p></noscript>
 </aside></div>
 
+
+</div>
+<div class="eco-view" data-eco-view="aprende" tabindex="-1">
 <section id="aprendamos" class="learn-section" aria-labelledby="aprendamos-titulo">
     <header class="section-heading">
         <p class="eyebrow">Aprendamos a reciclar</p>
@@ -201,7 +289,7 @@
         </li>
     </ol>
 
-    <div class="learn-columns">
+    <details class="eco-guide"><summary>Guía de materiales: qué va y qué no va en el punto limpio</summary><div class="learn-columns">
         <section class="learn-panel learn-panel--yes" aria-labelledby="si-reciclar">
             <header class="learn-panel-head">
                 <span class="learn-panel-badge">{{ icon('check') }}</span>
@@ -275,54 +363,45 @@
         </section>
     </div>
 
+    </details>
     <p class="learn-footnote">{{ icon('escudo') }} Material informativo basado en la Ley REP de envases y embalajes. Ante dudas sobre tu comuna, revisa las instrucciones del contenedor o consulta al equipo operacional.</p>
 </section>
 
-<div class="modal fade" id="modal-aviso" tabindex="-1" aria-labelledby="aviso-titulo" aria-hidden="true" data-endpoint="{{ url_for('public.reportar_aviso') }}">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form id="form-aviso" novalidate>
-                <div class="modal-header">
-                    <h2 class="modal-title h5" id="aviso-titulo">Avisar un problema en este punto</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="small text-secondary mb-2">Tu aviso es anónimo. No pedimos nombre, teléfono ni correo.</p>
-                    <p id="aviso-punto-nombre" class="fw-semibold mb-3"></p>
-                    <fieldset class="mb-3">
-                        <legend class="form-label">¿Qué problema encontraste?</legend>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="tipo" id="tipo-basura" value="BASURA_FUERA">
-                            <label class="form-check-label" for="tipo-basura">Basura afuera del contenedor</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="tipo" id="tipo-danado" value="CONTENEDOR_DANADO">
-                            <label class="form-check-label" for="tipo-danado">Contenedor dañado</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="tipo" id="tipo-maluso" value="MAL_USO">
-                            <label class="form-check-label" for="tipo-maluso">Mal uso del punto</label>
-                        </div>
-                    </fieldset>
-                    <label for="aviso-comentario" class="form-label">Comentario (opcional)</label>
-                    <textarea class="form-control" id="aviso-comentario" name="comentario" rows="2" maxlength="140"
-                              placeholder="Cuéntanos más (máximo 140 caracteres). No escribas datos personales."></textarea>
-                    <label for="aviso-foto" class="form-label mt-3">Foto (opcional)</label>
-                    <input type="file" class="form-control" id="aviso-foto" name="foto" accept="image/jpeg,image/png,image/webp">
-                    <p class="small text-secondary mt-1 mb-0">Puedes adjuntar una imagen (máximo 5 MB). Solo la verá el operador.</p>
-                    <p class="small text-secondary mt-2 mb-0">Este aviso no cambia el nivel de llenado que mide el sensor.</p>
-                    <p id="aviso-error" class="alert alert-danger mt-3 mb-0 d-none" role="alert"></p>
-                    <p id="aviso-exito" class="alert alert-success mt-3 mb-0 d-none" role="status"></p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success" id="btn-enviar-aviso">Enviar aviso</button>
-                </div>
-            </form>
-        </div>
+<section id="desafio" class="eco-section eco-quiz" aria-labelledby="eco-quiz-title">
+    <div>
+        <p class="eco-kicker">Aprender jugando</p>
+        <h2 id="eco-quiz-title">EcoValdivia Arcade</h2>
+        <p class="eco-intro">¡Rescata los residuos de la cinta! Clasifica seis objetos en el contenedor correcto. Tienes tres vidas y ganas 100 puntos por acierto.</p>
+        <p class="eco-intro">Los contenedores son ilustrativos: en la vida real, verifica los materiales que acepta cada punto.</p>
     </div>
-</div>
-
+    <div class="eco-quiz-card eco-arcade" id="eco-arcade">
+        <div class="eco-arcade-hud">
+            <strong id="eco-arcade-score">0 puntos</strong>
+            <span id="eco-arcade-lives" role="img" aria-label="3 de 3 vidas">♥ ♥ ♥</span>
+        </div>
+        <p id="eco-arcade-count" class="small text-secondary mb-1">0 de 6 clasificados</p>
+        <div class="eco-quiz-progress" aria-hidden="true"><span id="eco-arcade-progress"></span></div>
+        <div id="eco-arcade-stage" class="eco-arcade-stage">
+            <span id="eco-arcade-emoji" class="eco-arcade-emoji" aria-hidden="true">🍾</span>
+            <h3 id="eco-arcade-object">Botella de vidrio</h3>
+            <div class="eco-arcade-belt" aria-hidden="true"></div>
+        </div>
+        <div id="eco-arcade-bins" class="eco-arcade-bins" role="group" aria-label="Selecciona el contenedor correcto">
+            {% for key, name, symbol in [('vidrio','Vidrio','V'),('carton','Cartón','C'),('pet','PET 1','1'),('aluminio','Aluminio','A')] %}
+            <button type="button" class="eco-arcade-bin eco-arcade-bin--{{ key }}" data-arcade-bin="{{ key }}">
+                <span class="eco-arcade-bin-art" aria-hidden="true"><span>{{ symbol }}</span></span>
+                <span>{{ name }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        <h3 id="eco-arcade-result" hidden></h3>
+        <p id="eco-arcade-feedback" role="status" aria-live="polite" class="eco-arcade-feedback">Selecciona el contenedor correcto.</p>
+        <button type="button" id="eco-arcade-restart" class="btn btn-outline-success w-100">Reiniciar partida</button>
+        <noscript>Activa JavaScript para jugar.</noscript>
+    </div>
+</section>
+<section id="reutilizar" class="eco-section" aria-labelledby="eco-reuse-title"><p class="eco-kicker">Una segunda vida</p><h2 id="eco-reuse-title">Antes de reciclar, reutiliza.</h2><p class="eco-intro">Pequeños proyectos para transformar materiales limpios en objetos útiles.</p><div class="eco-grid">
+{% for art,title,desc,steps in [('huerto','Huerto de botellas','Cultiva hierbas en un envase reutilizado.',['Lava una botella de uso alimentario.','Un adulto corta una abertura y hace drenaje.','Añade tierra, semillas y coloca en un lugar con luz.']),('terrario','Jardín en un frasco','Reutiliza un frasco de vidrio intacto.',['Lava y seca el frasco.','Añade piedras, sustrato y una planta adecuada.','Cuida la humedad y evita sol directo intenso.']),('organizador','Organizador de cartón','Convierte cajas en separadores para tu escritorio.',['Elige cartón limpio y firme.','Corta divisiones y únelas con cinta.','Decora y organiza tus materiales.'])] %}<article class="eco-editorial-card"><img src="{{ url_for('static', filename='img/ecotech/' ~ art ~ '.svg') }}" alt="" loading="lazy"><div class="eco-editorial-body"><h3>{{ title }}</h3><p>{{ desc }}</p><details><summary>Ver pasos</summary><ol>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol></details></div></article>{% endfor %}</div></section>
 <section id="materiales-aceptados" class="accepted-section" aria-labelledby="aceptados-titulo">
     <header class="section-heading section-heading--compact">
         <p class="eyebrow">En nuestros puntos</p>
@@ -346,10 +425,119 @@
         {% endfor %}
     </ul>
 </section>
+
+</div>
+<div class="eco-view" data-eco-view="impacto" tabindex="-1">
+<section id="impacto" class="eco-section eco-impact" aria-labelledby="eco-impact-title"><p class="eco-kicker">Naturaleza y comunidad</p><h2 id="eco-impact-title">No solo reciclamos.<br>Protegemos nuestro hogar.</h2><p class="eco-intro">Descubre iniciativas que cuidan la biodiversidad de Valdivia y la Región de Los Ríos.</p><section id="eco-biodiversidad" class="eco-bio-section" aria-labelledby="eco-bio-title">
+<header class="eco-bio-heading"><p class="eco-kicker">Biodiversidad local</p><h2 id="eco-bio-title">Conoce la vida que nos rodea.</h2><p>Explora especies nativas de Valdivia y la Región de Los Ríos: sus hábitats, curiosidades y cómo cuidarlas.</p></header>
+<div class="eco-bio-controls" aria-label="Filtros de biodiversidad"><label>Grupo<select id="eco-bio-kind" class="form-select"><option value="all">Todas las especies</option><option value="fauna">Fauna</option><option value="flora">Flora</option></select></label><label>Estado de conservación<select id="eco-bio-risk" class="form-select"><option value="all">Todos los estados</option><option value="threat">Amenazadas (EN, VU)</option><option value="EN">En peligro (EN)</option><option value="VU">Vulnerable (VU)</option><option value="NT">Casi amenazada (NT)</option><option value="LC">Preocupación menor (LC)</option></select></label><p id="eco-bio-count" role="status">8 especies</p></div>
+<div class="eco-bio-grid"><article class="eco-bio-card" data-bio-kind="fauna" data-bio-risk="VU"><img src="{{ url_for('static', filename='img/ecotech/biodiversidad/pudu.jpg') }}" alt="Pudú" loading="lazy" width="640" height="480"><div class="eco-bio-body"><span class="eco-bio-status eco-risk-vu">Vulnerable (VU)</span><h3>Pudú</h3><p class="eco-bio-scientific"><i>Pudu puda</i></p><p><strong>¿Dónde vive?</strong> Bosques nativos de Los Ríos y del sur de Chile.</p><p><strong>¿Sabías que?</strong> Es uno de los ciervos más pequeños del mundo.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Bosque templado con sotobosque denso</dd><dt>Amenazas</dt><dd>Fragmentación del bosque, atropellos y ataques de perros.</dd><dt>Cómo ayudar</dt><dd>Mantén a los perros bajo control y no alimentes a la fauna.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/4604" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="fauna" data-bio-risk="NT"><img src="{{ url_for('static', filename='img/ecotech/biodiversidad/monito.jpg') }}" alt="Monito del monte" loading="lazy" width="640" height="480"><div class="eco-bio-body"><span class="eco-bio-status eco-risk-nt">Casi amenazada (NT)</span><h3>Monito del monte</h3><p class="eco-bio-scientific"><i>Dromiciops gliroides</i></p><p><strong>¿Dónde vive?</strong> Cordillera de la Costa y bosques de Los Ríos, incluido Alerce Costero.</p><p><strong>¿Sabías que?</strong> Es un marsupial nocturno que consume frutos e insectos y ayuda a dispersar semillas.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Bosque lluvioso y vegetación densa</dd><dt>Amenazas</dt><dd>Pérdida y fragmentación del bosque nativo.</dd><dt>Cómo ayudar</dt><dd>Conserva la vegetación y evita perturbar los refugios.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/4508" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="fauna" data-bio-risk="EN"><figure class="eco-bio-photo"><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Lontra_provocax_73250032.jpg" alt="Huillín" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Lontra_provocax_73250032.jpg" target="_blank" rel="noopener noreferrer">Henrik Kibak · fuente</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span class="eco-photo-fallback" hidden>Fotografía no disponible; consulta la fuente.</span></figcaption></figure><div class="eco-bio-body"><span class="eco-bio-status eco-risk-en">En peligro (EN)</span><h3>Huillín</h3><p class="eco-bio-scientific"><i>Lontra provocax</i></p><p><strong>¿Dónde vive?</strong> Cuenca del río Cruces y lagos de Los Ríos, como Riñihue y Panguipulli.</p><p><strong>¿Sabías que?</strong> Es una nutria nativa; sus patas tienen membranas que facilitan el nado.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Ríos, lagos y riberas con refugios</dd><dt>Amenazas</dt><dd>Degradación de riberas y alteración de ambientes acuáticos.</dd><dt>Cómo ayudar</dt><dd>No dejes residuos en ríos y respeta la vegetación ribereña.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/4515" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="fauna" data-bio-risk="EN"><figure class="eco-bio-photo"><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cygnus_melancoryphus_en_Castro_01.jpg/960px-Cygnus_melancoryphus_en_Castro_01.jpg" alt="Cisne de cuello negro" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Cygnus_melancoryphus_en_Castro_01.jpg" target="_blank" rel="noopener noreferrer">Draceane · fuente</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a><span class="eco-photo-fallback" hidden>Fotografía no disponible; consulta la fuente.</span></figcaption></figure><div class="eco-bio-body"><span class="eco-bio-status eco-risk-en">En peligro (EN) · En Chile: Biobío a Los Lagos</span><h3>Cisne de cuello negro</h3><p class="eco-bio-scientific"><i>Cygnus melancoryphus</i></p><p><strong>¿Dónde vive?</strong> Humedales del río Cruces y otros cuerpos de agua de Los Ríos.</p><p><strong>¿Sabías que?</strong> Se reconoce por su plumaje blanco, cuello negro y carúncula roja.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Humedales, lagunas y aguas poco profundas</dd><dt>Amenazas</dt><dd>Alteración de humedales y pérdida de alimento acuático.</dd><dt>Cómo ayudar</dt><dd>Observa a distancia y no alimentes a las aves.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/5088" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="fauna" data-bio-risk="LC"><figure class="eco-bio-photo"><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Scelorchilus_rubecula%2C_Chile.jpg/960px-Scelorchilus_rubecula%2C_Chile.jpg" alt="Chucao" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Scelorchilus_rubecula%2C_Chile.jpg" target="_blank" rel="noopener noreferrer">Jason Hollinger · fuente</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a><span class="eco-photo-fallback" hidden>Fotografía no disponible; consulta la fuente.</span></figcaption></figure><div class="eco-bio-body"><span class="eco-bio-status eco-risk-lc">Preocupación menor (LC)</span><h3>Chucao</h3><p class="eco-bio-scientific"><i>Scelorchilus rubecula</i></p><p><strong>¿Dónde vive?</strong> Bosques húmedos de la cordillera costera de Los Ríos.</p><p><strong>¿Sabías que?</strong> Su canto potente suele escucharse antes de que se deje ver.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Sotobosque del bosque templado</dd><dt>Amenazas</dt><dd>Incendios y fragmentación del bosque, aunque su categoría es LC.</dd><dt>Cómo ayudar</dt><dd>Camina por senderos habilitados y evita reproducir cantos para atraer aves.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/5011" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="fauna" data-bio-risk="EN"><figure class="eco-bio-photo"><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Ranita_de_Darwin_%28Rhinoderma_darwinii%29.png/960px-Ranita_de_Darwin_%28Rhinoderma_darwinii%29.png" alt="Ranita de Darwin del sur" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Ranita_de_Darwin_%28Rhinoderma_darwinii%29.png" target="_blank" rel="noopener noreferrer">Ong ranita · fuente</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a><span class="eco-photo-fallback" hidden>Fotografía no disponible; consulta la fuente.</span></figcaption></figure><div class="eco-bio-body"><span class="eco-bio-status eco-risk-en">En peligro (EN)</span><h3>Ranita de Darwin del sur</h3><p class="eco-bio-scientific"><i>Rhinoderma darwinii</i></p><p><strong>¿Dónde vive?</strong> Bosques templados del sur, dentro de la distribución histórica de Los Ríos.</p><p><strong>¿Sabías que?</strong> El macho protege a las crías en su saco vocal.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Suelo húmedo del bosque nativo</dd><dt>Amenazas</dt><dd>Pérdida de hábitat, incendios y enfermedad por hongos.</dd><dt>Cómo ayudar</dt><dd>No manipules anfibios ni transportes barro entre humedales.</dd></dl></details><a href="https://simbio.mma.gob.cl/PlanesRecoge/Details/1018" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="flora" data-bio-risk="EN"><figure class="eco-bio-photo"><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Fitzroya_cupressoides_kz07.jpg/500px-Fitzroya_cupressoides_kz07.jpg" alt="Alerce" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Fitzroya_cupressoides_kz07.jpg" target="_blank" rel="noopener noreferrer">Krzysztof Ziarnek, Kenraiz · fuente</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span class="eco-photo-fallback" hidden>Fotografía no disponible; consulta la fuente.</span></figcaption></figure><div class="eco-bio-body"><span class="eco-bio-status eco-risk-en">En peligro (EN)</span><h3>Alerce</h3><p class="eco-bio-scientific"><i>Fitzroya cupressoides</i></p><p><strong>¿Dónde vive?</strong> Parque Nacional Alerce Costero y sectores de la cordillera costera de Los Ríos.</p><p><strong>¿Sabías que?</strong> Es una conífera longeva que puede vivir miles de años.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Bosques templados lluviosos</dd><dt>Amenazas</dt><dd>Incendios, tala ilegal y degradación de su hábitat.</dd><dt>Cómo ayudar</dt><dd>No extraigas ramas ni corteza y prevén incendios.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/6535" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article><article class="eco-bio-card" data-bio-kind="flora" data-bio-risk="LC"><figure class="eco-bio-photo"><img class="eco-bio-external" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Drimys_winteri_M%C3%A1s_canelo_%28lin_linao%29.jpg" alt="Canelo" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="640" height="480"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Drimys_winteri_M%C3%A1s_canelo_%28lin_linao%29.jpg" target="_blank" rel="noopener noreferrer">Robertín (Lin linao) · fuente</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a><span class="eco-photo-fallback" hidden>Fotografía no disponible; consulta la fuente.</span></figcaption></figure><div class="eco-bio-body"><span class="eco-bio-status eco-risk-lc">Preocupación menor (LC) · Maule al sur</span><h3>Canelo</h3><p class="eco-bio-scientific"><i>Drimys winteri</i></p><p><strong>¿Dónde vive?</strong> Bosques y sectores húmedos de Los Ríos.</p><p><strong>¿Sabías que?</strong> Es un árbol siempreverde con flores blancas y gran importancia cultural mapuche.</p><details><summary>Conoce más de esta especie</summary><dl><dt>Hábitat</dt><dd>Bosque húmedo y suelos con abundante agua</dd><dt>Amenazas</dt><dd>Pérdida local del bosque; su clasificación es LC desde Maule al sur.</dd><dt>Cómo ayudar</dt><dd>Respeta los árboles nativos y no extraigas plantas silvestres.</dd></dl></details><a href="https://simbio.mma.gob.cl/Especies/Details/10175" target="_blank" rel="noopener noreferrer">Ficha oficial SIMBIO / MMA ↗</a></div></article></div><p id="eco-bio-empty" hidden>No hay especies en esta combinación. Prueba otro filtro.</p><p class="eco-disclaimer">Selección educativa, no inventario exhaustivo. Clasificación nacional o zonal aplicable a Los Ríos según fichas oficiales consultadas el 2 de diciembre de 2026. NT no pertenece a las categorías amenazadas; LC no significa ausencia de amenazas. Las ubicaciones indican ambientes regionales, no avistamientos garantizados. <a href="https://clasificacionespecies.mma.gob.cl/" target="_blank" rel="noopener noreferrer">Reglamento de Clasificación de Especies</a>.</p></section><h2 class="h3">Iniciativas que protegen nuestro entorno</h2><div class="eco-grid">
+{% for art,title,desc,link in [('pudu','Proyecto Pudú','Una iniciativa que vincula reciclaje y conservación del pudú.','https://reciclajepudu.cl/'),('humedal','Humedales de Angachilla','Un santuario de la naturaleza y un esfuerzo comunitario de conservación en Valdivia.','https://angachillasantuario.cl/'),('bosque','Reserva Costera Valdiviana','Protege el bosque templado lluvioso y su biodiversidad.','https://www.nature.org/es-us/sobre-tnc/donde-trabajamos/tnc-en-latinoamerica/chile/reserva-costera-valdiviana/')] %}<article class="eco-editorial-card"><img src="{{ url_for('static', filename='img/ecotech/fotos/' ~ art ~ '.jpg') }}" alt="{{ title }} — fotografía de referencia" loading="lazy"><div class="eco-editorial-body"><h3>{{ title }}</h3><p>{{ desc }}</p><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Conocer iniciativa ↗</a></div></article>{% endfor %}</div><p class="eco-disclaimer">Iniciativas informativas independientes. Enviar un reporte no implica una donación ni una colaboración oficial.</p><p class="eco-bio-credits">Fotografías nuevas: Wikimedia Commons, con autoría y licencia junto a cada foto. Se cargan desde un servidor externo (puede recibir tu dirección IP); sin conexión puede consultarse la ficha y el crédito. Las fotos no necesariamente fueron tomadas en Valdivia. Fotografías previas de Valdivia, pudú y monito del monte: autoría y permisos pendientes de comprobar antes de publicación pública.</p></section>
+
+</div>
+<div class="eco-view" data-eco-view="nosotros" tabindex="-1">
+<section id="tecnologia" class="eco-section eco-tech" aria-labelledby="eco-tech-title">
+    <header class="eco-tech-header">
+        <p class="eco-kicker">Proyecto universitario · Tecnología con propósito</p>
+        <h2 id="eco-tech-title">Una ciudad conectada con su entorno.</h2>
+        <p>EcoValdivia busca facilitar el reciclaje ciudadano y apoyar la gestión de contenedores mediante información accesible, reportes y tecnología IoT.</p>
+    </header>
+    <div class="eco-tech-flow" id="eco-tech-flow">
+        <h3>De una medición a una decisión</h3>
+        <p>Explora las cinco etapas de nuestro sistema.</p>
+        <div class="eco-tech-steps" role="group" aria-label="Etapas del flujo de información">
+            {% for key, label in [('sensor','Sensores'),('arduino','Arduino'),('server','Servidor'),('database','Base de datos'),('map','EcoValdivia')] %}
+            <button type="button" class="eco-tech-step" data-tech-step="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="eco-tech-number">{{ loop.index }}</span><span>{{ label }}</span></button>
+            {% endfor %}
+        </div>
+        <div class="eco-tech-detail" aria-live="polite"><h4 id="eco-tech-stage-title">Sensores</h4><p id="eco-tech-stage-text">Los sensores miden distancias para estimar el espacio libre en el contenedor.</p></div>
+        <div class="eco-tech-nav"><button id="eco-tech-prev" class="btn btn-outline-light" type="button" disabled>Anterior</button><span id="eco-tech-count">1 de 5</span><button id="eco-tech-next" class="btn btn-light" type="button">Siguiente</button></div>
+        <noscript><p>Flujo conceptual: sensores → Arduino → servidor → base de datos → mapa y panel de operación.</p></noscript>
+    </div>
+    <section class="eco-tech-example" id="eco-tech-example" aria-labelledby="eco-tech-example-title">
+        <div><p class="eco-kicker">Del dato a la acción</p><h3 id="eco-tech-example-title">¿Por qué importa conocer el llenado?</h3><p>Prueba cómo una lectura puede ayudar a decidir dónde reciclar.</p><p class="eco-disclaimer">Simulación educativa, sin datos reales. Los límites de 60% y 85% son ilustrativos, no los umbrales de operación.</p></div>
+        <div class="eco-tech-demo"><div class="eco-tech-demo-top"><div class="eco-tech-bin" aria-hidden="true"><div id="eco-tech-fill-bar" class="eco-tech-fill-bar"></div><span id="eco-tech-bin-value">35%</span></div><div><p class="small mb-1">Información para el ciudadano</p><h4 id="eco-tech-status" data-state="available">Espacio disponible</h4><p id="eco-tech-advice" aria-live="polite">Consulta el mapa para planificar tu visita.</p></div></div>
+            <label for="eco-tech-range">Simular llenado: <output id="eco-tech-value" for="eco-tech-range">35%</output></label><input id="eco-tech-range" type="range" min="0" max="100" step="5" value="35">
+            <label class="eco-tech-connect"><input id="eco-tech-connected" type="checkbox" checked> Sensor conectado</label>
+            <button id="eco-tech-reset" class="btn btn-outline-success" type="button">Reiniciar demostración</button>
+        </div>
+    </section>
+    <div class="eco-tech-benefits"><article><h3>Ciudadanía</h3><p>Encuentra materiales, ubicaciones y estados disponibles antes de salir. También puedes reportar problemas.</p></article><article><h3>Operación</h3><p>Consulta mediciones y avisos para apoyar la planificación del mantenimiento y la recolección.</p></article><article><h3>Nuestro propósito</h3><p>Acercar la tecnología a la comunidad para contribuir a una Valdivia más limpia y sustentable.</p></article></div>
+    <a class="btn btn-success" href="#mapa-titulo">Explorar el mapa</a>
+    <p class="eco-disclaimer">Arquitectura conceptual. Las fotografías del prototipo y los detalles técnicos definitivos se incorporarán cuando el equipo los valide.</p>
+</section>
+
+</div>
+<div class="modal fade" id="eco-thanks-modal" tabindex="-1" aria-labelledby="eco-thanks-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content eco-thanks"><div class="modal-header"><span class="eco-kicker mb-0">Tu acción deja huella</span><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><img id="eco-thanks-img" src="{{ url_for('static', filename='img/ecotech/fotos/pudu.jpg') }}" alt="" width="480" height="170"><p class="eco-kicker">✓ Reporte recibido</p><h2 id="eco-thanks-title">¡Gracias por cuidar Valdivia!</h2><p>Tu aviso ayuda al equipo a conocer problemas en nuestros puntos de reciclaje.</p><h3 class="h5" id="eco-thanks-cause"></h3><p id="eco-thanks-message"></p><a id="eco-thanks-link" class="btn btn-outline-success w-100 mb-2" href="https://reciclajepudu.cl/" target="_blank" rel="noopener noreferrer">Conocer esta causa</a><button type="button" class="btn btn-success w-100" data-bs-dismiss="modal">Seguir explorando</button><p class="eco-disclaimer">No se realizó una donación. Las causas se muestran con fines educativos.</p></div></div></div></div>
+<div class="modal fade" id="modal-aviso" tabindex="-1" aria-labelledby="aviso-titulo" aria-hidden="true" data-endpoint="{{ url_for('public.reportar_aviso') }}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="form-aviso" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="aviso-titulo">Avisar un problema en este punto</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-secondary mb-2">Tu aviso es anónimo. No pedimos nombre, teléfono ni correo.</p>
+                    <p id="aviso-punto-nombre" class="fw-semibold mb-3"></p>
+                    <fieldset class="mb-3">
+                        <legend class="form-label">¿Qué problema encontraste?</legend>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tipo" id="tipo-basura" value="BASURA_FUERA">
+                            <label class="form-check-label" for="tipo-basura">Basura afuera del contenedor</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tipo" id="tipo-danado" value="CONTENEDOR_DANADO">
+                            <label class="form-check-label" for="tipo-danado">Contenedor dañado</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tipo" id="tipo-maluso" value="MAL_USO">
+                            <label class="form-check-label" for="tipo-maluso">Mal uso del punto</label>
+                        </div>
+                                            <div id="tipos-aviso-convencional" hidden>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tipo" id="tipo-conv-0" value="CONTENEDOR_LLENO" disabled>
+                                <label class="form-check-label" for="tipo-conv-0">Contenedor lleno</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tipo" id="tipo-conv-1" value="UBICACION_INCORRECTA" disabled>
+                                <label class="form-check-label" for="tipo-conv-1">Ubicación incorrecta</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tipo" id="tipo-conv-2" value="PUNTO_INEXISTENTE" disabled>
+                                <label class="form-check-label" for="tipo-conv-2">El punto ya no existe</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tipo" id="tipo-conv-3" value="OTRO" disabled>
+                                <label class="form-check-label" for="tipo-conv-3">Otro problema</label>
+                            </div>
+                        </div>
+</fieldset>
+                    <label for="aviso-comentario" class="form-label">Comentario (opcional)</label>
+                    <textarea class="form-control" id="aviso-comentario" name="comentario" rows="2" maxlength="140"
+                              placeholder="Cuéntanos más (máximo 140 caracteres). No escribas datos personales."></textarea>
+                    <label for="aviso-foto" class="form-label mt-3">Foto (opcional)</label>
+                    <input type="file" class="form-control" id="aviso-foto" name="foto" accept="image/jpeg,image/png,image/webp">
+                    <p class="small text-secondary mt-1 mb-0">Puedes adjuntar una imagen (máximo 5 MB). Solo la verá el operador.</p>
+                    <p class="small text-secondary mt-2 mb-0">Este aviso no cambia el nivel de llenado que mide el sensor.</p>
+                    <p id="aviso-error" class="alert alert-danger mt-3 mb-0 d-none" role="alert"></p>
+                    <p id="aviso-exito" class="alert alert-success mt-3 mb-0 d-none" role="status"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success" id="btn-enviar-aviso">Enviar aviso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 {% block scripts_extra %}
 <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/mapa_publico_integrado.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/aviso_ciudadano.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ecotech.js') }}" data-eco-assets="{{ url_for('static', filename='img/ecotech/') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ecotech_biodiversidad.js') }}" defer></script>
 {% endblock %}

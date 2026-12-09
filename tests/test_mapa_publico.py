@@ -254,7 +254,22 @@ class MapaPublicoTests(unittest.TestCase):
             self.assertEqual(respuesta.status_code, 200)
             importados = respuesta.json
         self.assertEqual(len(importados), 181)
-        self.assertTrue(all(set(p) == {"nombre", "categoria", "latitud", "longitud", "descripcion"} for p in importados))
+        from uuid import UUID
+
+        campos_esperados = {
+            "nombre", "categoria", "latitud",
+            "longitud", "descripcion", "id_convencional"
+        }
+
+        self.assertTrue(
+            all(set(p) == campos_esperados for p in importados)
+        )
+
+        ids = [p["id_convencional"] for p in importados]
+        self.assertEqual(len(ids), len(set(ids)))
+
+        for identificador in ids:
+            self.assertEqual(str(UUID(identificador)), identificador)
 
 
 if __name__ == "__main__":

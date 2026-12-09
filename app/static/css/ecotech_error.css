@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #f5f6ef; color: #142b21; font: 1rem/1.55 system-ui, sans-serif; }
+.eco-error { width: min(100%, 550px); text-align: center; padding: clamp(20px, 5vw, 42px); background: #fffefa; border: 1px solid #193f2724; border-radius: 24px; }
+.error-brand { display: inline-flex; align-items: center; gap: 8px; color: #102e24; font-size: 1.3rem; font-weight: 750; text-decoration: none; }
+.error-brand img { border-radius: 10px; }
+.error-forest { width: min(100%, 300px); display: block; margin: 1rem auto 0; }
+.error-code { font-size: clamp(2.8rem, 9vw, 4.5rem); color: #31704e; font-weight: 800; line-height: 1; margin: .7rem 0; }
+h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; }
+.error-button, .error-link { display: block; width: fit-content; margin: 1rem auto; padding: .7rem 1.3rem; min-height: 44px; border-radius: 12px; font-weight: 650; }
+.error-button { background: #31704e; color: white; text-decoration: none; }
+.error-link { color: #31704e; }
+a:focus-visible { outline: 3px solid #31704e; outline-offset: 4px; }
+small { display: block; color: #52655a; }
