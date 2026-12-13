@@ -42,7 +42,7 @@ def comprobar_arranque():
     assert len(cliente.get("/public/datos").json["puntos"]) == len(PUNTOS)
     with cliente.get("/static/puntos_reciclaje.json") as respuesta:
         assert respuesta.status_code == 200
-        assert len(respuesta.json) == 181
+        assert len(respuesta.json) == 161
     assert cliente.get("/admin").status_code == 302
 
 

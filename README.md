@@ -6,7 +6,7 @@ Aplicación web para consultar puntos de reciclaje en Valdivia y gestionar el es
 
 - Consulta pública de puntos activos, materiales e instrucciones de preparación, horarios, filtro por material y búsqueda por nombre o dirección (sin distinguir mayúsculas ni tildes).
 - Mapa Leaflet con OpenStreetMap, marcadores y popups. Los puntos sin coordenadas válidas siguen apareciendo en las tarjetas.
-- Los 181 puntos limpios convencionales importados (`app/static/puntos_reciclaje.json`) usan el mismo formato que los puntos de EcoValdivia: marcador circular en el mapa, popup con nombre, ubicación, materiales y categoría, y ficha en el panel lateral.
+- Los 161 puntos limpios convencionales importados (`app/static/puntos_reciclaje.json`) usan el mismo formato que los puntos de EcoValdivia: marcador circular en el mapa, popup con nombre, ubicación, materiales y categoría, y ficha en el panel lateral.
 - Al seleccionar un punto en el mapa se muestra solo su ficha completa (materiales, horarios, llenado y botón de aviso) en el panel lateral; no se listan todas las tarjetas juntas. La búsqueda y el filtro por material muestran en ese panel solo las fichas que coinciden.
 - Estado, porcentaje y fecha de actualización de contenedores activos; actualización pública mediante fetch cada 5 segundos, conservando el filtro.
 - Autenticación y autorización para operador y administrador. El ciudadano consulta sin cuenta.
@@ -40,7 +40,7 @@ El vaciado no inventa una medición física ni borra historial: deja el contened
 - EcoValdivia Arcade: seis residuos, cuatro contenedores, tres vidas y puntuación local. Catálogo de biodiversidad y carrusel con créditos fotográficos. Flujo educativo de sensores a aplicación, con simulación independiente de los datos reales.
 - Páginas HTML 403, 404 y 500 sin detalle interno. Se conserva el tratamiento existente de peticiones de API y del error CSRF.
 
-**Validación pendiente antes de integrar:** repetir las pruebas Python y JavaScript en la rama real, probar desde móvil, confirmar carga y permisos de fotografías (algunas externas), comprobar categorías de materiales y revisar georreferenciación con el equipo. Los 181 registros e identificadores no se alteran en esta actualización. Los recorridos Pudú requieren confirmación oficial; la auditoría integral de seguridad se realizará con el proyecto integrado.
+**Validación pendiente antes de integrar:** repetir las pruebas Python y JavaScript en la rama real, probar desde móvil, confirmar carga y permisos de fotografías (algunas externas), comprobar categorías de materiales y revisar georreferenciación con el equipo. El catálogo queda en 161 registros: se retiraron los contenedores duplicados, el punto ubicado en otra comuna y un registro sin dirección, y se corrigieron seis coordenadas municipales mal georreferenciadas. Los recorridos Pudú requieren confirmación oficial; la auditoría integral de seguridad se realizará con el proyecto integrado.
 
 Para la copia local de desarrollo, desde la raíz de la rama, ejecutar `python iniciar_v4_local.py` (con el entorno virtual correspondiente). No sustituye las instrucciones de despliegue del equipo. Ejecutar la suite completa con `python -m unittest discover -s tests -v` y `node --test tests/test_*.js`. No publicar bases locales, claves ni contraseñas.
 

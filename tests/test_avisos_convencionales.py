@@ -28,7 +28,7 @@ class AvisosConvencionalesTests(unittest.TestCase):
 
     def test_catalogo_ids_unicos(self):
         datos = self.catalogo()
-        self.assertGreaterEqual(len(datos), 181)
+        self.assertGreaterEqual(len(datos), 161)
         self.assertEqual(len({p["id_convencional"] for p in datos}), len(datos))
         # Cada registro debe ser resoluble sin depender de su posición.
         from app.services.aviso_convencional_service import buscar_punto

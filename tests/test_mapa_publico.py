@@ -253,7 +253,7 @@ class MapaPublicoTests(unittest.TestCase):
         with self.client.get("/static/puntos_reciclaje.json") as respuesta:
             self.assertEqual(respuesta.status_code, 200)
             importados = respuesta.json
-        self.assertEqual(len(importados), 181)
+        self.assertEqual(len(importados), 161)
         from uuid import UUID
 
         campos_esperados = {

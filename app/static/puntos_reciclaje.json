@@ -440,14 +440,6 @@
     "id_convencional": "3cd4907e-4d3d-5696-bff8-65d7af8a00fd"
   },
   {
-    "nombre": "Pudú 56 – Lugar desconocido",
-    "categoria": "Pudú – Latas de aluminio y PET 1 (61)",
-    "latitud": -39.833012,
-    "longitud": -73.21113,
-    "descripcion": "ID 56<br> Ubicación Lugar desconocido<br> Materiales Latas de aluminio y PET 1<br> Convenio / entidad Pudú<br> Administración / retiro Pudú<br> Coordenadas -39.833012, -73.211130<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.833012,-73.211130)",
-    "id_convencional": "778bc744-4960-5620-804c-53dd8bf1fb3d"
-  },
-  {
     "nombre": "Pudú 57 – Lugar desconocido",
     "categoria": "Pudú – Latas de aluminio y PET 1 (61)",
     "latitud": -39.853136,
@@ -536,22 +528,6 @@
     "id_convencional": "548f1b6b-c265-538d-960b-04c7822437b2"
   },
   {
-    "nombre": "Vidrio – Los Raulies 230 (F3499)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.808188,
-    "longitud": -73.262742,
-    "descripcion": "Folio 0003499<br> Material Vidrio (campana)<br> Dirección Los Raulíes 230, 5111240 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 20-04-2026<br> Coordenadas -39.808188, -73.262742<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.808188,-73.262742)",
-    "id_convencional": "aee2bf60-19b8-5817-88f7-308b1c39d22d"
-  },
-  {
-    "nombre": "Vidrio – Río Pichoy 113",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.733839,
-    "longitud": -73.129789,
-    "descripcion": "Material Vidrio (campana)<br> Dirección Río Pichoy 113, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.733839, -73.129789<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.733839,-73.129789)",
-    "id_convencional": "3b99d9ea-71a4-531c-9885-58266c68ee61"
-  },
-  {
     "nombre": "Vidrio – Calle Palestina",
     "categoria": "Resimple – Campanas de vidrio (51)",
     "latitud": -39.850737,
@@ -566,22 +542,6 @@
     "longitud": -73.262742,
     "descripcion": "Folio 0003496<br> Material Vidrio (campana)<br> Dirección Los Raulíes 230, 5111240 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.808188, -73.262742<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.808188,-73.262742)",
     "id_convencional": "8f17be6f-77d2-5e2d-859f-ccd935c69dc4"
-  },
-  {
-    "nombre": "Vidrio – Parque kramer (F3503)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.83277,
-    "longitud": -73.228516,
-    "descripcion": "Folio 0003503<br> Material Vidrio (campana)<br> Dirección Ángel Muñoz 1123, 5090000 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.832770, -73.228516<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.832770,-73.228516)",
-    "id_convencional": "b1722698-c5db-574d-9984-a99406270773"
-  },
-  {
-    "nombre": "Vidrio – Av. Circunvalación Sur 3035, 5101592 (F3428)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.846253,
-    "longitud": -73.216767,
-    "descripcion": "Folio 0003428<br> Material Vidrio (campana)<br> Dirección Av. Circunvalación Sur 3035, 5101592 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.846253, -73.216767<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.846253,-73.216767)",
-    "id_convencional": "c14cf3aa-c494-5843-a0e2-28a469d5a124"
   },
   {
     "nombre": "Vidrio – Italia 1790 (F3508)",
@@ -608,22 +568,6 @@
     "id_convencional": "e2bcf6fe-28ac-55cf-8b77-a848c8185f7c"
   },
   {
-    "nombre": "Vidrio – Eliodoro Yañez 1642, 5090138 Valdivia, Los Ríos (F3498)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.830112,
-    "longitud": -73.237944,
-    "descripcion": "Folio 0003498<br> Material Vidrio (campana)<br> Dirección Eliodoro Yañez 1642, 5090138 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.830112, -73.237944<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.830112,-73.237944)",
-    "id_convencional": "9afed31b-17f0-51ba-a32a-1c63e4c41dcb"
-  },
-  {
-    "nombre": "Vidrio – Italia 1790, 5090272 Valdivia, Los Ríos (F3509)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.83375,
-    "longitud": -73.23805,
-    "descripcion": "Folio 0003509<br> Material Vidrio (campana)<br> Dirección Italia 1790, 5090272 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.833750, -73.238050<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.833750,-73.238050)",
-    "id_convencional": "6bf4f3ac-f9e4-5f14-82ca-5fef67b7b7ea"
-  },
-  {
     "nombre": "Vidrio – Parque kramer (F3500)",
     "categoria": "Resimple – Campanas de vidrio (51)",
     "latitud": -39.832795,
@@ -638,22 +582,6 @@
     "longitud": -73.245086,
     "descripcion": "Folio 0003485<br> Material Vidrio (campana)<br> Dirección C. Itahue, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.858179, -73.245086<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.858179,-73.245086)",
     "id_convencional": "067ee5a9-5aea-5f06-a443-24da4fe2e538"
-  },
-  {
-    "nombre": "Vidrio – Los molinos (F3493)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.845246,
-    "longitud": -73.394526,
-    "descripcion": "Folio 0003493<br> Material Vidrio (campana)<br> Dirección T-352 3650, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.845246, -73.394526<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.845246,-73.394526)",
-    "id_convencional": "c9b286a2-bca9-5585-b3e2-bda315184919"
-  },
-  {
-    "nombre": "Vidrio – Parque kramer (F3504)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.832696,
-    "longitud": -73.228537,
-    "descripcion": "Folio 0003504<br> Material Vidrio (campana)<br> Dirección Ángel Muñoz 1123, 5090000 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.832696, -73.228537<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.832696,-73.228537)",
-    "id_convencional": "0c7d143b-82d7-5f24-ad28-a43fb5b6a7a4"
   },
   {
     "nombre": "Vidrio – Eliodoro Yañez 1642, 5090138 Valdivia, Los Ríos (F3432)",
@@ -752,14 +680,6 @@
     "id_convencional": "76168fc1-dfa4-56a7-8c63-65bef85d28db"
   },
   {
-    "nombre": "Vidrio – Almacen Torobayo (F3489)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.833151,
-    "longitud": -73.270195,
-    "descripcion": "Folio 0003489<br> Material Vidrio (campana)<br> Dirección ruta T 350, N° 1999, 5112130 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.833151, -73.270195<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.833151,-73.270195)",
-    "id_convencional": "3a67e46e-f082-5754-afe4-a55be84fdea5"
-  },
-  {
     "nombre": "Vidrio – Los Venados Nte. 711 (F3438)",
     "categoria": "Resimple – Campanas de vidrio (51)",
     "latitud": -39.850118,
@@ -774,30 +694,6 @@
     "longitud": -73.218636,
     "descripcion": "Material Vidrio (campana)<br> Dirección Fuerte Puren 1512, 5112027 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.797507, -73.218636<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.797507,-73.218636)",
     "id_convencional": "12b62e46-054d-5c2f-9875-276b884b8765"
-  },
-  {
-    "nombre": "Vidrio – San Luis esquina Ruben Darío (F3513)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.841228,
-    "longitud": -73.219878,
-    "descripcion": "Folio 0003513<br> Material Vidrio (campana)<br> Dirección San Luis & Rubén Darío, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.841228, -73.219878<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.841228,-73.219878)",
-    "id_convencional": "eba7e76f-6027-558e-a78a-1ee5864ee8dc"
-  },
-  {
-    "nombre": "Vidrio – Av. Pedro Montt 4888 (F3486)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.855926,
-    "longitud": -73.231766,
-    "descripcion": "Folio 0003486<br> Material Vidrio (campana)<br> Dirección Av. Pedro Montt 4888, 5091472 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.855926, -73.231766<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.855926,-73.231766)",
-    "id_convencional": "12df01c9-8222-50e7-846a-acaca8d8d88d"
-  },
-  {
-    "nombre": "Vidrio – Parque kramer (F3501)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.832795,
-    "longitud": -73.227926,
-    "descripcion": "Folio 0003501<br> Material Vidrio (campana)<br> Dirección Ángel Muñoz 1123, 5090000 Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.832795, -73.227926<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.832795,-73.227926)",
-    "id_convencional": "370c5656-a18d-5354-bdd7-6a17bf43f7b8"
   },
   {
     "nombre": "Vidrio – Parque kramer (F3502)",
@@ -824,22 +720,6 @@
     "id_convencional": "2250b78e-6d02-58fd-88b7-1528dd5e3d30"
   },
   {
-    "nombre": "Vidrio – Calle Palestina",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.85065,
-    "longitud": -73.215888,
-    "descripcion": "Material Vidrio (campana)<br> Dirección C. Palestina, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.850650, -73.215888<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.850650,-73.215888)",
-    "id_convencional": "85f7d3d8-4c93-5024-890f-487f7d66ac8f"
-  },
-  {
-    "nombre": "Vidrio – Yañez zabala (F3511)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.843441,
-    "longitud": -73.228754,
-    "descripcion": "Folio 0003511<br> Material Vidrio (campana)<br> Dirección Rene Quitral, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.843441, -73.228754<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.843441,-73.228754)",
-    "id_convencional": "02c68003-0548-576f-94bd-40b9184d3576"
-  },
-  {
     "nombre": "Vidrio – Plaza el romance (F3435)",
     "categoria": "Resimple – Campanas de vidrio (51)",
     "latitud": -39.792898,
@@ -856,44 +736,12 @@
     "id_convencional": "ad371ab7-48a3-565b-bbd6-8dee682e49a2"
   },
   {
-    "nombre": "Vidrio – Plaza el romance (F3439)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.79297,
-    "longitud": -73.217266,
-    "descripcion": "Folio 0003439<br> Material Vidrio (campana)<br> Dirección El Romance 1, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.792970, -73.217265<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.792970,-73.217265)",
-    "id_convencional": "c16739b9-a164-56db-9b96-40ceacb9cc1e"
-  },
-  {
     "nombre": "Vidrio – Los molinos (F3492)",
     "categoria": "Resimple – Campanas de vidrio (51)",
     "latitud": -39.84526,
     "longitud": -73.394285,
     "descripcion": "Folio 0003492<br> Material Vidrio (campana)<br> Dirección T-352 3650, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.845261, -73.394285<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.845261,-73.394285)",
     "id_convencional": "6a206233-27f7-5d8c-85e4-fdcaf006aa4a"
-  },
-  {
-    "nombre": "Vidrio – Parque Harnecker (F3506)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.820492,
-    "longitud": -73.235353,
-    "descripcion": "Folio 0003506<br> Material Vidrio (campana)<br> Dirección Parque Guillermo Harnecker - Av. Pedro Montt 779, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.820492, -73.235353<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.820492,-73.235353)",
-    "id_convencional": "5771bcb4-f88f-5639-91ba-4dd79982eb41"
-  },
-  {
-    "nombre": "Vidrio – Caleta el piojo (F3491)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.873882,
-    "longitud": -73.39526,
-    "descripcion": "Folio 0003491<br> Material Vidrio (campana)<br> Dirección Del Castillo 810, Niebla, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 09-03-2026<br> Coordenadas -39.873882, -73.395260<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.873882,-73.395260)",
-    "id_convencional": "a61a9bcf-4cce-5dd6-a6d3-e6d991c164b7"
-  },
-  {
-    "nombre": "Vidrio – Gran Avenida 0102 (F3419)",
-    "categoria": "Resimple – Campanas de vidrio (51)",
-    "latitud": -39.45049,
-    "longitud": -72.781797,
-    "descripcion": "Folio 0003419<br> Material Vidrio (campana)<br> Dirección Gran Avenida 0102, Lanco, Valdivia, Los Ríos, Chile<br> Convenio / entidad Resimple<br> Gestor (retiro) CONARE CHILE SPA<br> Estado Activo – OPERATIVO<br> Horario Todos los días<br> Fecha registro 05-02-2026<br> Coordenadas -39.450490, -72.781797<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.450490,-72.781797)",
-    "id_convencional": "0b8f0d9a-2dc0-546d-8edd-c39aa3e00663"
   },
   {
     "nombre": "Pilas – Jardin Infantil Río de Colores (Junji)",
@@ -1042,9 +890,9 @@
   {
     "nombre": "Pilas – Cecof Los Alerces",
     "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.885384,
-    "longitud": -73.229012,
-    "descripcion": "N° 19<br> Lugar Cecof Los Alerces<br> Dirección Braulio Leon 5047<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 21<br> Coordenadas -39.885384, -73.229012<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.885384,-73.229012)",
+    "latitud": -39.853768,
+    "longitud": -73.228977,
+    "descripcion": "N° 19<br> Lugar Cecof Los Alerces<br> Dirección Braulio Leon 5047<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 21<br> Coordenadas -39.853768, -73.228977<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.853768,-73.228977)",
     "id_convencional": "04f02578-1e83-5326-a663-12f953e72069"
   },
   {
@@ -1082,9 +930,9 @@
   {
     "nombre": "Pilas – Jardin Infantil Esperanza (Integra)",
     "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.883469,
-    "longitud": -73.255879,
-    "descripcion": "N° 24<br> Lugar Jardin Infantil Esperanza (Integra)<br> Dirección Arica 2315<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.883469, -73.255879<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.883469,-73.255879)",
+    "latitud": -39.842522,
+    "longitud": -73.256554,
+    "descripcion": "N° 24<br> Lugar Jardin Infantil Esperanza (Integra)<br> Dirección Arica 2315<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.842522, -73.256554<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.842522,-73.256554)",
     "id_convencional": "2657b2da-86b1-57e2-8b8f-23855b7be3ff"
   },
   {
@@ -1114,9 +962,9 @@
   {
     "nombre": "Pilas – Terminal de buses",
     "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.815448,
-    "longitud": -73.35822,
-    "descripcion": "N° 28<br> Lugar Terminal de buses<br> Dirección Anfión Muñoz 360<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.815448, -73.358220<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.815448,-73.358220)",
+    "latitud": -39.815628,
+    "longitud": -73.235890,
+    "descripcion": "N° 28<br> Lugar Terminal de buses<br> Dirección Anfión Muñoz 360<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.815628, -73.235890<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.815628,-73.235890)",
     "id_convencional": "5917aa47-3184-531c-b356-02da100885d3"
   },
   {
@@ -1146,9 +994,9 @@
   {
     "nombre": "Pilas – Escuela Mexico",
     "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.88175,
+    "latitud": -39.817187,
     "longitud": -73.232506,
-    "descripcion": "N° 32<br> Lugar Escuela Mexico<br> Dirección Av. Ramon Picarte 1212<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.881750, -73.232506<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.881750,-73.232506)",
+    "descripcion": "N° 32<br> Lugar Escuela Mexico<br> Dirección Av. Ramon Picarte 1212<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.817187, -73.232506<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.817187,-73.232506)",
     "id_convencional": "8f0dbf15-6430-5b92-a16d-b356d5fbcc38"
   },
   {
@@ -1234,9 +1082,9 @@
   {
     "nombre": "Pilas – Canal Valdivia TV",
     "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.89019,
+    "latitud": -39.814971,
     "longitud": -73.242466,
-    "descripcion": "N° 45<br> Lugar Canal Valdivia TV<br> Dirección Avenida Arturo Prat sn<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.890190, -73.242466<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.890190,-73.242466)",
+    "descripcion": "N° 45<br> Lugar Canal Valdivia TV<br> Dirección Avenida Arturo Prat sn<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.814971, -73.242466<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.814971,-73.242466)",
     "id_convencional": "71346e3d-a6ed-5890-a9ee-8bf1362ccc5d"
   },
   {
@@ -1294,14 +1142,6 @@
     "longitud": -73.231774,
     "descripcion": "N° 53<br> Lugar Departamento Salud Municipal Sevilla (sept)<br> Dirección Sevilla 205<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.809692, -73.231774<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.809692,-73.231774)",
     "id_convencional": "93a9aa6f-e3e0-5df4-8111-4dbace0f9a2c"
-  },
-  {
-    "nombre": "Pilas – SEREMI Salud",
-    "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.813714,
-    "longitud": -73.239957,
-    "descripcion": "N° 54<br> Lugar SEREMI Salud<br> Dirección Chacabuco 700<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.813714, -73.239957<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.813714,-73.239957)",
-    "id_convencional": "a1ac66f5-1d2a-50cc-9e7b-ba589e79ba7f"
   },
   {
     "nombre": "Pilas – Colegio Ecológico San Felipe",
@@ -1386,9 +1226,9 @@
   {
     "nombre": "Pilas – Instituto de Rec Renovables y Tecnología Los Ríos",
     "categoria": "Pilas – Municipalidad (65)",
-    "latitud": -39.49297,
-    "longitud": -73.12389,
-    "descripcion": "N° 66<br> Lugar Instituto de Rec Renovables y Tecnología Los Ríos<br> Dirección Av. Argentina 2478<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.492970, -73.123890<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.492970,-73.123890)",
+    "latitud": -39.824681,
+    "longitud": -73.210707,
+    "descripcion": "N° 66<br> Lugar Instituto de Rec Renovables y Tecnología Los Ríos<br> Dirección Av. Argentina 2478<br> Material Pilas<br> Convenio / entidad I. Municipalidad de Valdivia<br> Administración / retiro Depto. Medio Ambiente, I. Municipalidad de Valdivia<br> Total retirado 2026 (planilla) 0<br> Coordenadas -39.824681, -73.210707<br> Mapa Abrir en Google Maps (https://www.google.com/maps/search/?api=1&query=-39.824681,-73.210707)",
     "id_convencional": "e6df09c9-2197-51f2-a2b7-1e963a74479d"
   },
   {

@@ -142,13 +142,13 @@ function nombresPorMaterial(clave) {
     return registros.filter(punto => categorias[clave].test(punto.categoria)).map(punto => punto.nombre).sort();
 }
 
-test("representa los 181 registros y los seis filtros consecutivos sin capas residuales", async () => {
+test("representa los 161 registros y los seis filtros consecutivos sin capas residuales", async () => {
     const {mapa, capas, filtros, nodos} = montar();
     await siguienteTurno();
-    assert.equal(registros.length, 181);
-    assert.equal(representados(capas), 181);
-    assert.ok(capas.size < 181);
-    const esperados = {vidrio: 51, pilas: 65, aluminio: 61, pet: 61, aceite: 3, neumaticos: 1};
+    assert.equal(registros.length, 161);
+    assert.equal(representados(capas), 161);
+    assert.ok(capas.size < 161);
+    const esperados = {vidrio: 33, pilas: 64, aluminio: 60, pet: 60, aceite: 3, neumaticos: 1};
     for (const [clave, cantidad] of Object.entries(esperados)) {
         filtros[clave].click();
         assert.equal(representados(capas), cantidad, clave);
@@ -156,11 +156,11 @@ test("representa los 181 registros y los seis filtros consecutivos sin capas res
         assert.equal(Object.values(filtros).filter(boton => boton.atributos["aria-pressed"] === "true").length, 1);
     }
     filtros.neumaticos.click();
-    assert.equal(representados(capas), 181);
+    assert.equal(representados(capas), 161);
     const agrupacion = [...capas].find(capa => capa.eventos.click);
     agrupacion.eventos.click();
     assert.equal(mapa.zoom, 15);
-    assert.equal(representados(capas), 181);
+    assert.equal(representados(capas), 161);
 
     mapa.setView(mapa.centro, 16);
     const todos = registros.map(punto => punto.nombre).sort();
@@ -190,18 +190,22 @@ test("conserva una ventana convencional al desplazar y al cambiar a un filtro qu
     assert.equal(capas.has(individual), false);
 });
 
-test("los seis grupos con coordenadas coincidentes conservan todos sus registros en el selector", async () => {
-    const {mapa, capas} = montar();
+test("los grupos con coordenadas coincidentes conservan todos sus registros en el selector", async () => {
+    const original = registros[0];
+    const copia = {...original, nombre: `${original.nombre} (copia)`,
+        id_convencional: "00000000-0000-0000-0000-000000000000"};
+    const puntos = [...registros, copia];
+    const {mapa, capas} = montar({puntos});
     await siguienteTurno();
     mapa.setView(mapa.centro, 19);
     const porCoordenada = new Map();
-    for (const punto of registros) {
+    for (const punto of puntos) {
         const clave = [punto.latitud, punto.longitud].join(",");
         if (!porCoordenada.has(clave)) porCoordenada.set(clave, []);
         porCoordenada.get(clave).push(punto.nombre);
     }
     const agrupados = [...capas].filter(capa => capa.popup.contenido.className === "mapa-popup mapa-puntos-coincidentes");
-    assert.equal(agrupados.length, 6);
+    assert.equal(agrupados.length, 1);
     for (const capa of agrupados) {
         capa.openPopup();
         const detalles = capa.popup.contenido.children.filter(nodo => nodo.tag === "details");
@@ -210,7 +214,7 @@ test("los seis grupos con coordenadas coincidentes conservan todos sus registros
             assert.equal(detalle.children[0].textContent, detalle.children[1].children[1].textContent);
         }
     }
-    assert.equal(representados(capas), 181);
+    assert.equal(representados(capas), puntos.length);
 });
 
 test("la geolocalización respeta el filtro, sugiere destinos sin mover el mapa y solo abre el elegido", async () => {
@@ -252,12 +256,10 @@ test("la geolocalización respeta el filtro, sugiere destinos sin mover el mapa 
     assert.equal(estado.peticionesUbicacion, 2);
     assert.equal(resultados.children.length, 3);
     assert.ok(resultados.children.every(fila => /^Vidrio/.test(fila.children[0].textContent)));
-    assert.match(resultados.children[0].children[0].textContent, /F3499/);
+    assert.match(resultados.children[0].children[0].textContent, /F3496/);
     resultados.children[0].children.find(n => n.tag === "button").click();
     assert.deepEqual(Array.from(mapa.popup.posicion), [-39.808188, -73.262742]);
-    const detalles = mapa.popup.popup.contenido.children.filter(nodo => nodo.tag === "details");
-    assert.equal(detalles.filter(detalle => detalle.open).length, 1);
-    assert.match(detalles.find(detalle => detalle.open).children[0].textContent, /F3499/);
+    assert.match(mapa.popup.opciones.title, /F3496/);
     estado.errorGeolocalizacion = {code: 1};
     boton.click();
     assert.match(nodos["eco-ruta-estado"].textContent, /No autorizaste/);
@@ -270,7 +272,7 @@ test("las fichas convencionales replican el formato de las tarjetas de la app y 
     const {nodos} = montar();
     await siguienteTurno();
     const lista = nodos["lista-puntos-ecovaldivia"];
-    assert.equal(lista.children.length, 181);
+    assert.equal(lista.children.length, 161);
     assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "0");
     assert.equal(nodos["panel-puntos-vacio"].hidden, false);
     assert.equal(nodos["panel-puntos-estado"].hidden, true);
@@ -311,12 +313,12 @@ test("los filtros de categoría del mapa siguen filtrando los marcadores convenc
     const {filtros, nodos, capas} = montar();
     await siguienteTurno();
     filtros.vidrio.click();
-    assert.equal(representados(capas), 51);
-    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "51");
+    assert.equal(representados(capas), 33);
+    assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "33");
     const visibles = nodos["lista-puntos-ecovaldivia"].children.filter(n => !n.hidden);
     assert.deepEqual(visibles.map(n => n.children[0].children[0].children[0].textContent).sort(), nombresPorMaterial("vidrio"));
     filtros.vidrio.click();
-    assert.equal(representados(capas), 181);
+    assert.equal(representados(capas), 161);
     assert.equal(nodos["contador-puntos-ecovaldivia"].textContent, "0");
 });
 
@@ -363,10 +365,10 @@ test("la búsqueda filtra los puntos limpios por nombre o dirección sin tildes"
 test("el selector de material filtra también las fichas de los puntos limpios", async () => {
     const vidrio = montar({material: {valor: 3, nombre: "Vidrio"}});
     await siguienteTurno();
-    assert.equal(vidrio.nodos["lista-puntos-ecovaldivia"].children.filter(nodo => !nodo.hidden).length, 51);
-    assert.equal(vidrio.nodos["contador-puntos-ecovaldivia"].textContent, "51");
-    assert.match(vidrio.nodos["panel-puntos-estado"].textContent, /51 puntos coinciden con el material «Vidrio»/);
-    assert.equal(representados(vidrio.capas), 51);
+    assert.equal(vidrio.nodos["lista-puntos-ecovaldivia"].children.filter(nodo => !nodo.hidden).length, 33);
+    assert.equal(vidrio.nodos["contador-puntos-ecovaldivia"].textContent, "33");
+    assert.match(vidrio.nodos["panel-puntos-estado"].textContent, /33 puntos coinciden con el material «Vidrio»/);
+    assert.equal(representados(vidrio.capas), 33);
 
     const carton = montar({material: {valor: 2, nombre: "Cartón"}});
     await siguienteTurno();
@@ -429,7 +431,7 @@ test("una caída temporal del JSON recupera los puntos con un reintento automát
     assert.equal(filtros.vidrio.disabled, true);
     await reintentar();
     assert.equal(solicitudes.length, 2);
-    assert.equal(representados(capas), 181);
+    assert.equal(representados(capas), 161);
     assert.equal(filtros.vidrio.disabled, false);
     assert.equal(nodos["reintentar-puntos-mapa"].hidden, true);
 });
@@ -449,7 +451,7 @@ test("el fallo permanente se informa tras tres intentos y permite recuperación 
     await boton.click();
     assert.equal(boton.hidden, true);
     assert.equal(solicitudes.length, 4);
-    assert.equal(representados(capas), 181);
+    assert.equal(representados(capas), 161);
 });
 
 
